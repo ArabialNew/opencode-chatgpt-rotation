@@ -7,5 +7,6 @@
   "balance": "Ripristini disponibili",
   "use": "Ripristina",
   "refresh": "Aggiorna",
-  "empty": "Nessun dato"
+  "empty": "Nessun dato",
+  "resetFailed": "Ripristino non confermato. Controlla in ChatGPT."
 }

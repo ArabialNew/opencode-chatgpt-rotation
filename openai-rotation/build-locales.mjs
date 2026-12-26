@@ -68,6 +68,73 @@ my|ChatGPT အကောင့်များ|ကျန်ရှိသော က�
 dv|ChatGPT އެކައުންޓްތައް|ބާކީ ހުރި ހައްދުތަކާއި ރީސެޓް ކުރެވޭ އަދަދު|5 ގަޑިއިރު|ހަފްތާއަކު|އެކްޓިވް|ރީސެޓް ކުރެވޭ އަދަދު|ރީސެޓް ކުރޭ|ރިފްރެޝް ކުރޭ|ޑޭޓާ ނެތް
 dz|ChatGPT རྩིས་ཁྲ།|ལྷག་ལུས་ཀྱི་ཚད་དང་སླར་སྒྲིག་གྱངས་ཁ།|ཆུ་ཚོད་༥|བདུན་ཕྲག|ཤུགས་ལྡན།|སླར་སྒྲིག་གྱངས་ཁ།|སླར་སྒྲིག|ཡང་བསྐྱར་གསར་བཟོ།|གནད་སྡུད་མེད།
 `
+const resetFailed = {
+  en: "Reset not verified. Check ChatGPT before trying again.",
+  ru: "Сброс не подтверждён. Перед повтором проверьте остаток в ChatGPT.",
+  uk: "Скидання не підтверджено. Перевірте залишок у ChatGPT.",
+  de: "Zurücksetzung nicht bestätigt. Bitte in ChatGPT prüfen.",
+  fr: "Réinitialisation non confirmée. Vérifiez dans ChatGPT.",
+  es: "Restablecimiento sin confirmar. Comprueba ChatGPT.",
+  br: "Redefinição não confirmada. Confira no ChatGPT.",
+  pt: "Reposição não confirmada. Verifique no ChatGPT.",
+  it: "Ripristino non confermato. Controlla in ChatGPT.",
+  pl: "Nie potwierdzono resetu. Sprawdź w ChatGPT.",
+  zh: "未确认重置。请先在 ChatGPT 中查看。",
+  zht: "尚未確認重設。請先在 ChatGPT 中查看。",
+  ja: "リセットを確認できません。ChatGPT で確認してください。",
+  ko: "초기화를 확인할 수 없습니다. ChatGPT에서 확인하세요.",
+  ar: "لم يتم تأكيد إعادة الضبط. تحقق في ChatGPT.",
+  fa: "بازنشانی تأیید نشد. در ChatGPT بررسی کنید.",
+  he: "האיפוס לא אושר. יש לבדוק ב־ChatGPT.",
+  tr: "Sıfırlama doğrulanamadı. ChatGPT’yi kontrol edin.",
+  nl: "Reset niet bevestigd. Controleer ChatGPT.",
+  sv: "Återställningen är inte bekräftad. Kontrollera i ChatGPT.",
+  no: "Tilbakestilling ikke bekreftet. Sjekk ChatGPT.",
+  da: "Nulstilling ikke bekræftet. Tjek ChatGPT.",
+  fi: "Nollausta ei vahvistettu. Tarkista ChatGPT:stä.",
+  is: "Endurstilling ekki staðfest. Athugaðu í ChatGPT.",
+  fo: "Endurstilling ikki váttað. Kanna í ChatGPT.",
+  cs: "Obnovení nebylo potvrzeno. Zkontrolujte ChatGPT.",
+  sk: "Obnovenie nebolo potvrdené. Skontrolujte ChatGPT.",
+  sl: "Ponastavitev ni potrjena. Preverite v ChatGPT.",
+  sr: "Ресетовање није потврђено. Проверите у ChatGPT-у.",
+  hr: "Poništavanje nije potvrđeno. Provjerite ChatGPT.",
+  bs: "Resetovanje nije potvrđeno. Provjerite ChatGPT.",
+  bg: "Нулирането не е потвърдено. Проверете в ChatGPT.",
+  mk: "Ресетирањето не е потврдено. Проверете во ChatGPT.",
+  sq: "Rivendosja nuk u konfirmua. Kontrolloni ChatGPT.",
+  hu: "A visszaállítás nincs megerősítve. Ellenőrizze a ChatGPT-ben.",
+  ro: "Resetare neconfirmată. Verifică în ChatGPT.",
+  el: "Η επαναφορά δεν επιβεβαιώθηκε. Ελέγξτε το ChatGPT.",
+  ca: "Restabliment no confirmat. Comprova ChatGPT.",
+  et: "Lähtestamine kinnitamata. Kontrolli ChatGPT-s.",
+  lt: "Atkūrimas nepatvirtintas. Patikrinkite „ChatGPT“.",
+  lv: "Atiestatīšana nav apstiprināta. Pārbaudiet ChatGPT.",
+  az: "Sıfırlama təsdiqlənmədi. ChatGPT-də yoxlayın.",
+  ka: "განულება არ დადასტურდა. შეამოწმეთ ChatGPT.",
+  hy: "Զրոյացումը չի հաստատվել։ Ստուգեք ChatGPT-ում։",
+  uz: "Tiklash tasdiqlanmadi. ChatGPT’da tekshiring.",
+  tg: "Барқароркунӣ тасдиқ нашуд. Дар ChatGPT санҷед.",
+  tk: "Nol etmek tassyklanmady. ChatGPT-de barlaň.",
+  mn: "Сэргээлт баталгаажаагүй. ChatGPT дээр шалгана уу.",
+  id: "Reset belum dikonfirmasi. Periksa ChatGPT.",
+  ms: "Tetapan semula belum disahkan. Semak ChatGPT.",
+  vi: "Chưa xác nhận đặt lại. Hãy kiểm tra ChatGPT.",
+  th: "ยังไม่ยืนยันการรีเซ็ต โปรดตรวจสอบใน ChatGPT",
+  hi: "रीसेट की पुष्टि नहीं हुई। ChatGPT में जाँचें।",
+  bn: "রিসেট নিশ্চিত হয়নি। ChatGPT-তে দেখুন।",
+  ne: "रिसेट पुष्टि भएन। ChatGPT मा जाँच गर्नुहोस्।",
+  pa: "ਰੀਸੈੱਟ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ। ChatGPT ਵਿੱਚ ਜਾਂਚੋ।",
+  ur: "ری سیٹ کی تصدیق نہیں ہوئی۔ ChatGPT میں دیکھیں۔",
+  si: "යළි සැකසීම තහවුරු වී නැත. ChatGPT බලන්න.",
+  am: "ዳግም ማስጀመሩ አልተረጋገጠም። ChatGPT ይመልከቱ።",
+  kab: "Allus ur yettwasentem ara. Senqed deg ChatGPT.",
+  km: "មិនទាន់បញ្ជាក់ការកំណត់ឡើងវិញទេ។ សូមពិនិត្យក្នុង ChatGPT។",
+  lo: "ຍັງບໍ່ຢືນຢັນການຣີເຊັດ. ກວດໃນ ChatGPT.",
+  my: "ပြန်သတ်မှတ်မှု အတည်မပြုရသေးပါ။ ChatGPT တွင် စစ်ဆေးပါ။",
+  dv: "ރީސެޓް ކުރެވުނުކަން ކަށަވަރުނުވޭ. ChatGPT ބަލާލާށެވެ.",
+  dz: "སླར་སྒྲིག་ངེས་གཏན་མ་བྱུང་། ChatGPT ནང་ཞིབ་དཔྱད་འབད།",
+}
 const folder = new URL("./gui/locales/", import.meta.url)
 mkdirSync(folder, { recursive: true })
 const seen = new Set()
@@ -76,6 +143,8 @@ for (const line of messages.trim().split("\n")) {
   if (seen.has(id) || values.length !== keys.length || values.some((v) => !v.trim())) throw Error(id)
   seen.add(id)
   const catalog = Object.fromEntries(keys.map((k, i) => [k, values[i]]))
+  if (!resetFailed[id]) throw Error(id)
+  catalog.resetFailed = resetFailed[id]
   writeFileSync(new URL(id + ".json", folder), JSON.stringify(catalog, null, 2) + "\n")
 }
 console.log(`${seen.size} locales`)

@@ -7,5 +7,6 @@
   "balance": "Elýeterli nol etmeler",
   "use": "Çägi nolla",
   "refresh": "Täzele",
-  "empty": "Maglumat ýok"
+  "empty": "Maglumat ýok",
+  "resetFailed": "Nol etmek tassyklanmady. ChatGPT-de barlaň."
 }

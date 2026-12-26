@@ -7,5 +7,6 @@
   "balance": "Lượt đặt lại còn lại",
   "use": "Đặt lại hạn mức",
   "refresh": "Làm mới",
-  "empty": "Không có dữ liệu"
+  "empty": "Không có dữ liệu",
+  "resetFailed": "Chưa xác nhận đặt lại. Hãy kiểm tra ChatGPT."
 }

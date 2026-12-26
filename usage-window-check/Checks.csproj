@@ -11,6 +11,7 @@
   <ItemGroup>
     <Compile Include="../usage-window/*.cs" />
     <EmbeddedResource Include="../usage-window/read.js" LogicalName="UsageWindow.read.js"/>
+    <EmbeddedResource Include="../usage-window/reset.js" LogicalName="UsageWindow.reset.js"/>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
   </ItemGroup>
 </Project>

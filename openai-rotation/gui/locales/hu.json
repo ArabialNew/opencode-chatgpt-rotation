@@ -7,5 +7,6 @@
   "balance": "Elérhető visszaállítások",
   "use": "Visszaállítás",
   "refresh": "Frissítés",
-  "empty": "Nincs adat"
+  "empty": "Nincs adat",
+  "resetFailed": "A visszaállítás nincs megerősítve. Ellenőrizze a ChatGPT-ben."
 }

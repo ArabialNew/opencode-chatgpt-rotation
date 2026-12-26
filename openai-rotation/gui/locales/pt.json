@@ -7,5 +7,6 @@
   "balance": "Reposições disponíveis",
   "use": "Repor limite",
   "refresh": "Atualizar",
-  "empty": "Sem dados"
+  "empty": "Sem dados",
+  "resetFailed": "Reposição não confirmada. Verifique no ChatGPT."
 }

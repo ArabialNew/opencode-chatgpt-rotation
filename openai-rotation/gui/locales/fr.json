@@ -7,5 +7,6 @@
   "balance": "Réinitialisations disponibles",
   "use": "Réinitialiser",
   "refresh": "Actualiser",
-  "empty": "Aucune donnée"
+  "empty": "Aucune donnée",
+  "resetFailed": "Réinitialisation non confirmée. Vérifiez dans ChatGPT."
 }

@@ -7,5 +7,6 @@
   "balance": "Verfügbare Zurücksetzungen",
   "use": "Zurücksetzen",
   "refresh": "Aktualisieren",
-  "empty": "Keine Daten verfügbar"
+  "empty": "Keine Daten verfügbar",
+  "resetFailed": "Zurücksetzung nicht bestätigt. Bitte in ChatGPT prüfen."
 }

@@ -7,5 +7,6 @@
   "balance": "Mavjud tiklashlar",
   "use": "Limitni tiklash",
   "refresh": "Yangilash",
-  "empty": "Maʼlumot yoʻq"
+  "empty": "Maʼlumot yoʻq",
+  "resetFailed": "Tiklash tasdiqlanmadi. ChatGPT’da tekshiring."
 }

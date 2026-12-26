@@ -7,5 +7,6 @@
   "balance": "Restablecimientos disponibles",
   "use": "Restablecer",
   "refresh": "Actualizar",
-  "empty": "Sin datos"
+  "empty": "Sin datos",
+  "resetFailed": "Restablecimiento sin confirmar. Comprueba ChatGPT."
 }

@@ -7,5 +7,6 @@
   "balance": "Dostupna resetovanja",
   "use": "Resetuj limit",
   "refresh": "Osvježi",
-  "empty": "Nema podataka"
+  "empty": "Nema podataka",
+  "resetFailed": "Resetovanje nije potvrđeno. Provjerite ChatGPT."
 }

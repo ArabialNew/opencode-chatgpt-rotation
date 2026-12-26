@@ -7,5 +7,6 @@
   "balance": "Mövcud sıfırlamalar",
   "use": "Limiti sıfırla",
   "refresh": "Yenilə",
-  "empty": "Məlumat yoxdur"
+  "empty": "Məlumat yoxdur",
+  "resetFailed": "Sıfırlama təsdiqlənmədi. ChatGPT-də yoxlayın."
 }

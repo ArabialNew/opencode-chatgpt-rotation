@@ -68,12 +68,15 @@ sealed class Installer(string configDir, string usageDir, string source)
         var payload = Path.GetFullPath(Path.Combine(source, "..", "plugin"));
         CopyTree(payload, plugin + suffix);
         CopyTree(source, app + suffix);
-        var script = Path.Combine(plugin + suffix, "gui", "app.js");
-        var js = File.ReadAllText(script);
-        const string marker = "\"__USAGE_WINDOW__\"";
-        if (!js.Contains(marker) || !File.Exists(Path.Combine(app + suffix, "UsageWindow.exe")))
-            throw new IOException("Incomplete archive. Extract the entire ZIP first.");
-        File.WriteAllText(script, js.Replace(marker, JsonSerializer.Serialize(Path.Combine(app, "UsageWindow.exe"))));
+        foreach (var module in new[] { "app.js", "accounts.js" })
+        {
+            var script = Path.Combine(plugin + suffix, "gui", module);
+            var js = File.ReadAllText(script);
+            const string marker = "\"__USAGE_WINDOW__\"";
+            if (!js.Contains(marker) || !File.Exists(Path.Combine(app + suffix, "UsageWindow.exe")))
+                throw new IOException("Incomplete archive. Extract the entire ZIP first.");
+            File.WriteAllText(script, js.Replace(marker, JsonSerializer.Serialize(Path.Combine(app, "UsageWindow.exe"))));
+        }
     }
 
     static void CopyTree(string from, string to)

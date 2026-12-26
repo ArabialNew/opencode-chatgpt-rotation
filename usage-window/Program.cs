@@ -30,6 +30,7 @@ sealed partial class UsageWindow : Form
         public readonly Button refresh = new() { Text = "Открыть Usage", Dock = DockStyle.Right, Width = 145, Enabled = false };
         public bool ready, confirmed, busy, loaded, readAgain;
         public bool revealReset;
+        public bool resetting;
         public string? boundName;
         public string? Expected => profile.name ?? boundName;
         public string Caption => $"№{profile.number}   {(Expected ?? profile.label)?.Replace("&", "&&")}";
@@ -63,6 +64,11 @@ sealed partial class UsageWindow : Form
     [STAThread]
     static void Main(string[] args)
     {
+        if (args is ["--use-reset", ..])
+        {
+            Environment.ExitCode = SendReset(args).GetAwaiter().GetResult() ? 0 : 13;
+            return;
+        }
         var silent = args.Contains("--background");
         Directory.CreateDirectory(Data);
         using var mutex = new Mutex(false, @"Local\OpenCodeUsageWindow");
@@ -126,7 +132,11 @@ sealed partial class UsageWindow : Form
         watcher.Changed += (_, e) => Changed(e.Name);
         watcher.Renamed += (_, e) => Changed(e.Name);
         watcher.Error += (_, _) => Sync();
-        HandleCreated += (_, _) => watcher.EnableRaisingEvents = true;
-        Disposed += (_, _) => watcher.Dispose();
+        HandleCreated += (_, _) =>
+        {
+            watcher.EnableRaisingEvents = true;
+            if (background && resetListener == null) BeginInvoke((Action)ListenForResets);
+        };
+        Disposed += (_, _) => { watcher.Dispose(); resetListener?.Cancel(); };
     }
 }

@@ -7,5 +7,6 @@
   "balance": "Rivendosje të disponueshme",
   "use": "Rivendos kufirin",
   "refresh": "Rifresko",
-  "empty": "Nuk ka të dhëna"
+  "empty": "Nuk ka të dhëna",
+  "resetFailed": "Rivendosja nuk u konfirmua. Kontrolloni ChatGPT."
 }

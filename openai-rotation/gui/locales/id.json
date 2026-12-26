@@ -7,5 +7,6 @@
   "balance": "Reset tersedia",
   "use": "Reset kuota",
   "refresh": "Segarkan",
-  "empty": "Tidak ada data"
+  "empty": "Tidak ada data",
+  "resetFailed": "Reset belum dikonfirmasi. Periksa ChatGPT."
 }

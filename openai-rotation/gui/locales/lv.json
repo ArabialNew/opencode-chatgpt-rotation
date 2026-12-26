@@ -7,5 +7,6 @@
   "balance": "Pieejamās atiestatīšanas reizes",
   "use": "Atiestatīt",
   "refresh": "Atsvaidzināt",
-  "empty": "Nav datu"
+  "empty": "Nav datu",
+  "resetFailed": "Atiestatīšana nav apstiprināta. Pārbaudiet ChatGPT."
 }

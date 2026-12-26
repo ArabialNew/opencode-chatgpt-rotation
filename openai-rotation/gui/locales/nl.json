@@ -7,5 +7,6 @@
   "balance": "Beschikbare resets",
   "use": "Limiet resetten",
   "refresh": "Vernieuwen",
-  "empty": "Geen gegevens"
+  "empty": "Geen gegevens",
+  "resetFailed": "Reset niet bevestigd. Controleer ChatGPT."
 }

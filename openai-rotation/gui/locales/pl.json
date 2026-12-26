@@ -7,5 +7,6 @@
   "balance": "Dostępne resetowania",
   "use": "Zresetuj limit",
   "refresh": "Odśwież",
-  "empty": "Brak danych"
+  "empty": "Brak danych",
+  "resetFailed": "Nie potwierdzono resetu. Sprawdź w ChatGPT."
 }

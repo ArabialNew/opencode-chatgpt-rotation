@@ -7,5 +7,6 @@
   "balance": "Dostupné obnovenia",
   "use": "Obnoviť limit",
   "refresh": "Aktualizovať",
-  "empty": "Žiadne údaje"
+  "empty": "Žiadne údaje",
+  "resetFailed": "Obnovenie nebolo potvrdené. Skontrolujte ChatGPT."
 }

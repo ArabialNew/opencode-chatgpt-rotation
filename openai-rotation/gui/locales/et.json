@@ -7,5 +7,6 @@
   "balance": "Lähtestamisi saadaval",
   "use": "Lähtesta",
   "refresh": "Värskenda",
-  "empty": "Andmed puuduvad"
+  "empty": "Andmed puuduvad",
+  "resetFailed": "Lähtestamine kinnitamata. Kontrolli ChatGPT-s."
 }

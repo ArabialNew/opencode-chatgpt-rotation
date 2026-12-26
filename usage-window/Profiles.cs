@@ -49,7 +49,7 @@ sealed partial class UsageWindow
     }
     async void Request(Page p, bool spent)
     {
-        if (!p.ready || !p.confirmed || p.tab.IsDisposed || !IsUsage(p) || p.pending != null) return;
+        if (!p.ready || !p.confirmed || p.tab.IsDisposed || !IsUsage(p) || p.pending != null || p.resetting) return;
         if (Visible && tabs.SelectedTab == p.tab) return;
         var age = DateTime.UtcNow - p.lastFetch;
         if (!spent && age.TotalSeconds < 25) return;
@@ -59,7 +59,7 @@ sealed partial class UsageWindow
         {
             var delay = spent ? Math.Max(0, 5 - age.TotalSeconds) : 0;
             if (delay > 0) await Task.Delay(TimeSpan.FromSeconds(delay), pending.Token);
-            if (p.tab.IsDisposed || !p.confirmed || !IsUsage(p) || (Visible && tabs.SelectedTab == p.tab)) return;
+            if (p.tab.IsDisposed || !p.confirmed || !IsUsage(p) || p.resetting || (Visible && tabs.SelectedTab == p.tab)) return;
             if (!p.loaded && (DateTime.UtcNow - p.lastFetch).TotalSeconds < 20) return;
             p.lastFetch = DateTime.UtcNow;
             p.web.Reload();

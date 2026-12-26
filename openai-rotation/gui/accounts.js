@@ -5,14 +5,46 @@ module.exports = function accounts(ctx, snapshot, verify) {
   const server = ctx.GetService("Server")
   const system = ctx.GetService("System")
   const app = ctx.GetService("App")
+  const dialog = ctx.GetService("Dialog")
+  const process = ctx.GetService("Process")
   const id = "chatgpt-accounts"
   const t = (key) => i18n.T(key)
   let page,
     pending = "",
     error = false,
     started = 0,
-    timeout
+    timeout,
+    restoring,
+    frame,
+    reduced = false
+  function advance() {
+    frame = undefined
+    if (!restoring) return
+    if (reduced || system.Now() >= restoring.end) restoring = undefined
+    else frame = task.delay(1 / 60, advance)
+    page?.Refresh()
+  }
+  function progress(row, key) {
+    const target = row[key] ?? 0
+    if (reduced || restoring?.ref !== row.ref || !restoring?.end) return target
+    const initial = restoring[key]
+    if (!Number.isFinite(initial) || target <= initial) return target
+    const remaining = Math.max(0, Math.min(1, (restoring.end - system.Now()) / 250))
+    return target - (target - initial) * remaining
+  }
   function refresh() {
+    if (restoring && !restoring.end) {
+      const current = snapshot()?.rows.find((r) => r.ref === restoring.ref)
+      if (!current || current.name !== restoring.name) restoring = undefined
+      else if (
+        ["primary", "secondary"].some(
+          (key) => Number.isFinite(restoring[key]) && current[key] > restoring[key],
+        )
+      ) {
+        restoring.end = system.Now() + 250
+        advance()
+      }
+    }
     if (pending === "refresh" && snapshot()?.rows.every((r) => r.at >= started)) {
       timeout?.cancel()
       timeout = undefined
@@ -20,10 +52,58 @@ module.exports = function accounts(ctx, snapshot, verify) {
     }
     page?.Refresh()
   }
+  async function useReset(row, name) {
+    if (pending || !server.IsLocal() || !(row.availableResets > 0)) return
+    pending = row.ref
+    error = false
+    refresh()
+    try {
+      const balance = `${t("balance")}: ${i18n.Number(row.availableResets)} → ${i18n.Number(row.availableResets - 1)}`
+      const accepted = await dialog.ConfirmAsync({
+        title: `${t("use")}?`,
+        body: `${name}\n${balance}\n${t("primary")} · ${t("secondary")}`,
+        confirmLabel: t("use"),
+      })
+      if (!accepted || !server.IsLocal()) return
+      const response = await server.RpcAsync("local-openai-rotation", "limits", {}, { server: "local" })
+      const fresh = (response.json?.output ?? response.json)?.rows?.find((r) => r.ref === row.ref)
+      if (
+        !response.ok ||
+        !fresh ||
+        !fresh.name ||
+        fresh.name !== row.name ||
+        fresh.availableResets !== row.availableResets ||
+        !Number.isSafeInteger(fresh.at) ||
+        system.Now() - fresh.at > 600000 ||
+        !server.IsLocal()
+      )
+        throw Error()
+      frame?.cancel()
+      restoring = { ...row, end: 0 }
+      const result = await process.RunAsync({
+        program: "__USAGE_WINDOW__",
+        args: ["--use-reset", fresh.ref, String(fresh.availableResets), String(fresh.at)],
+        timeout: 35,
+      })
+      if (!result.ok || result.code !== 0) throw Error()
+    } catch {
+      ctx.GetService("Toast").Error(`${t("use")} · ${name}`, t("resetFailed"))
+    } finally {
+      pending = ""
+      if (restoring && !restoring.end) {
+        const previous = restoring
+        task.delay(6, () => {
+          if (previous === restoring && !previous.end) restoring = undefined
+        })
+      }
+      refresh()
+      task.spawn(verify)
+    }
+  }
   async function manage(action, row) {
     if (pending || !server.IsLocal()) return
     started = system.Now()
-    pending = row?.ref ?? "refresh"
+    pending = action
     error = false
     refresh()
     try {
@@ -48,7 +128,7 @@ module.exports = function accounts(ctx, snapshot, verify) {
     if (error) task.spawn(verify)
   }
   function limit(row, key) {
-    const value = row[key],
+    const value = Number.isFinite(row[key]) ? progress(row, key) : null,
       at = row[key + "Reset"]
     const text = Number.isFinite(value) ? i18n.Number(value / 100, { style: "percent", maxFraction: 0 }) : "—"
     const title = t(key)
@@ -67,35 +147,42 @@ module.exports = function accounts(ctx, snapshot, verify) {
     const count = row.availableResets
     const canReset = count > 0
     const description = `${t("balance")}: ${Number.isFinite(count) ? i18n.Number(count) : "—"}`
-    const open = () => manage(canReset ? "reset" : "open", row)
-    const button = canReset
-      ? ui.button({
-          text: t("use"),
-          icon: "arrow-up-right",
-          size: "small",
-          variant: "outline",
-          help: `${t("use")} · ChatGPT`,
-          disabled: !!pending,
-          onPress: open,
-        })
-      : ui.iconButton({
-          icon: "arrow-up-right",
-          size: "small",
-          variant: "ghost",
-          label: `ChatGPT · ${name}`,
-          help: `ChatGPT · ${name}`,
-          disabled: !!pending,
-          onPress: open,
-        })
-    return ui.settingsRow(
-      {
-        key: row.ref,
-        id: `account-${row.number}`,
-        title: row.active ? `${name} · ${t("active")}` : name,
-        description,
-      },
-      ui.row({ align: "center", gap: 16 }, [limit(row, "primary"), limit(row, "secondary"), button]),
-    )
+    const button = ui.iconButton({
+      icon: "arrow-up-right",
+      size: "small",
+      variant: "ghost",
+      label: `ChatGPT · ${name}`,
+      help: `ChatGPT · ${name}`,
+      disabled: !!pending,
+      onPress: () => manage("open", row),
+    })
+    const title = row.active ? `${name} · ${t("active")}` : name
+    const controls = ui.row({ align: "center", gap: 16 }, [
+      limit(row, "primary"),
+      limit(row, "secondary"),
+      button,
+    ])
+    if (!canReset && pending !== row.ref)
+      return ui.settingsRow({ key: row.ref, id: `account-${row.number}`, title, description }, controls)
+    return ui.row({ key: row.ref, w: "full", minH: 78, py: 12, gap: 12, align: "center" }, [
+      ui.col({ grow: 1, shrink: true, gap: 2 }, [
+        ui.text(title, { size: 13, weight: "medium", color: "text-strong", truncate: true, help: title }),
+        ui.row({ gap: 8, align: "center", wrap: true }, [
+          ui.text(description, { size: 13, color: "text-weak", tabular: true }),
+          ui.button({
+            text: t("use"),
+            icon: "outline-reset",
+            size: "small",
+            variant: "outline",
+            label: `${t("use")} · ${name}`,
+            disabled: !!pending,
+            loading: pending === row.ref,
+            onPress: () => useReset(row, name),
+          }),
+        ]),
+      ]),
+      controls,
+    ])
   }
   function register() {
     page?.Withdraw()
@@ -122,7 +209,8 @@ module.exports = function accounts(ctx, snapshot, verify) {
           disabled: !!pending || !server.IsLocal(),
           onPress: () => manage("refresh", null),
         }),
-      render() {
+      render(view) {
+        reduced = !!view?.reducedMotion
         const rows = server.IsLocal() ? snapshot()?.rows : null
         if (!rows?.length) return ui.text(t("empty"), { color: "text-weak", size: 13 })
         return ui.col({ w: "full", gap: 12 }, [

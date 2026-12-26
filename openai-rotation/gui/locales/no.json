@@ -7,5 +7,6 @@
   "balance": "Tilgjengelige tilbakestillinger",
   "use": "Tilbakestill",
   "refresh": "Oppdater",
-  "empty": "Ingen data"
+  "empty": "Ingen data",
+  "resetFailed": "Tilbakestilling ikke bekreftet. Sjekk ChatGPT."
 }

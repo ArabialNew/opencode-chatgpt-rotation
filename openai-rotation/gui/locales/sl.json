@@ -7,5 +7,6 @@
   "balance": "Ponastavitve na voljo",
   "use": "Ponastavi",
   "refresh": "Osveži",
-  "empty": "Ni podatkov"
+  "empty": "Ni podatkov",
+  "resetFailed": "Ponastavitev ni potrjena. Preverite v ChatGPT."
 }

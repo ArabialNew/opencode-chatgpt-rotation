@@ -12,6 +12,7 @@ foreach ($project in 'setup/Setup.csproj','usage-window/UsageWindow.csproj') {
 Copy-Item openai-rotation/gui $plugin -Recurse
 Copy-Item openai-rotation/*.js,openai-rotation/package.json $plugin
 Copy-Item README.md $stage
+Copy-Item docs $stage -Recurse
 foreach ($action in 'Install','Uninstall') {
     @(
         '@echo off'

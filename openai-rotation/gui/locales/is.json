@@ -7,5 +7,6 @@
   "balance": "Tiltækar endurstillingar",
   "use": "Endurstilla",
   "refresh": "Uppfæra",
-  "empty": "Engin gögn"
+  "empty": "Engin gögn",
+  "resetFailed": "Endurstilling ekki staðfest. Athugaðu í ChatGPT."
 }

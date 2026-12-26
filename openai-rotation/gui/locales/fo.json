@@ -7,5 +7,6 @@
   "balance": "Tøkar endurstillingar",
   "use": "Endurstilla",
   "refresh": "Dagfør",
-  "empty": "Ongar upplýsingar"
+  "empty": "Ongar upplýsingar",
+  "resetFailed": "Endurstilling ikki váttað. Kanna í ChatGPT."
 }

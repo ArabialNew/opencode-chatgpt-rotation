@@ -7,5 +7,6 @@
   "balance": "Available resets",
   "use": "Use reset",
   "refresh": "Refresh",
-  "empty": "No data available"
+  "empty": "No data available",
+  "resetFailed": "Reset not verified. Check ChatGPT before trying again."
 }

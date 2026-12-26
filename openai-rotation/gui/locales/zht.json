@@ -7,5 +7,6 @@
   "balance": "可用重設次數",
   "use": "重設額度",
   "refresh": "重新整理",
-  "empty": "暫無資料"
+  "empty": "暫無資料",
+  "resetFailed": "尚未確認重設。請先在 ChatGPT 中查看。"
 }

@@ -7,5 +7,6 @@
   "balance": "Resetări disponibile",
   "use": "Resetează limita",
   "refresh": "Actualizează",
-  "empty": "Nu există date"
+  "empty": "Nu există date",
+  "resetFailed": "Resetare neconfirmată. Verifică în ChatGPT."
 }

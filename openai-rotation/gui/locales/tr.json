@@ -7,5 +7,6 @@
   "balance": "Sıfırlama hakkı",
   "use": "Kotayı sıfırla",
   "refresh": "Yenile",
-  "empty": "Veri yok"
+  "empty": "Veri yok",
+  "resetFailed": "Sıfırlama doğrulanamadı. ChatGPT’yi kontrol edin."
 }

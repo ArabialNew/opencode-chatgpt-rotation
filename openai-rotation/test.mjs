@@ -887,8 +887,23 @@ test("settings page localizes every installed catalog, follows language and uses
     local = true,
     verified = 0
   const actions = []
+  let consent = false,
+    now = Date.now(),
+    confirmSpec
   const services = {
-    System: { Now: Date.now },
+    System: { Now: () => now },
+    Dialog: {
+      ConfirmAsync: async (spec) => {
+        confirmSpec = spec
+        return consent
+      },
+    },
+    Process: {
+      RunAsync: async ({ args }) => {
+        actions.push([...args])
+        return { ok: true, code: 0 }
+      },
+    },
     App: { RouteChanged: { Connect: (handler) => (route = handler) } },
     I18n: {
       T: (k) => catalog(lang)[k],
@@ -899,6 +914,7 @@ test("settings page localizes every installed catalog, follows language and uses
     Server: {
       IsLocal: () => local,
       RpcAsync: async (id, method, input, options) => {
+        if (method === "limits") return { ok: true, json: { output: { rows } } }
         actions.push([id, method, input.action, input.ref, options.server])
         return { ok: true, json: { output: { ok: true } } }
       },
@@ -927,7 +943,7 @@ test("settings page localizes every installed catalog, follows language and uses
     secondary: 100 - i,
     availableResets: i === 3 ? 2 : 0,
     primaryReset: Date.now() + 600000,
-    at: 0,
+    at: now,
   }))
   const panel = module.exports(
     ctx,
@@ -936,23 +952,43 @@ test("settings page localizes every installed catalog, follows language and uses
   )
   assert.equal(page.title, "ChatGPT accounts")
   const list = () => page.render().children[1].children
-  const controls = (i) => list()[i].children.children
+  const controls = (i) => (list()[i].name === "row" ? list()[i].children[1] : list()[i].children).children
+  const reset = () => list()[3].children[0].children[1].children[1]
   assert.equal(list().length, 6)
   assert.equal(controls(3)[0].children[1].props.value, 30)
   assert.equal(controls(3)[1].children[1].props.value, 97)
-  assert.equal(controls(3)[2].props.text, "Use reset")
+  assert.equal(reset().props.text, "Use reset")
+  await reset().props.onPress()
+  assert.ok(confirmSpec.body.includes("User 4") && confirmSpec.body.includes("2 → 1"))
+  assert.equal(actions.length, 0)
   await controls(3)[2].props.onPress()
-  await controls(4)[2].props.onPress()
+  consent = true
+  await Promise.all([reset().props.onPress(), reset().props.onPress()])
   assert.deepEqual(actions, [
-    ["local-openai-rotation", "manage", "reset", "ref3", "local"],
-    ["local-openai-rotation", "manage", "open", "ref4", "local"],
+    ["local-openai-rotation", "manage", "open", "ref3", "local"],
+    ["--use-reset", "ref3", "2", String(now)],
   ])
+  rows[3] = { ...rows[3], availableResets: 1, primary: 90, secondary: 99 }
+  panel.refresh()
+  assert.equal(controls(3)[0].children[1].props.value, 30)
+  now += 125
+  assert.equal(controls(3)[0].children[1].props.value, 60)
+  assert.equal(controls(3)[1].children[1].props.value, 98)
+  assert.equal(controls(2)[0].children[1].props.value, 20)
+  assert.equal(
+    page.render({ reducedMotion: true }).children[1].children[3].children[1].children[0].children[1].props
+      .value,
+    90,
+  )
+  now += 125
+  assert.equal(controls(3)[0].children[1].props.value, 90)
   rows[3].availableResets = 0
   panel.refresh()
+  assert.equal(list()[3].name, "settingsRow")
   assert.ok(refreshes > 0)
   assert.equal(controls(3)[2].name, "iconButton")
   route({ kind: "settings", settingsPage: page.id })
-  assert.equal(verified, 1)
+  assert.equal(verified, 3)
   const files = readdirSync(folder).filter((f) => f.endsWith(".json"))
   for (const file of files) {
     lang = file.slice(0, -5)

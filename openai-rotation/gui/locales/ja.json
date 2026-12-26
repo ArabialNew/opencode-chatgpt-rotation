@@ -7,5 +7,6 @@
   "balance": "リセット可能回数",
   "use": "リセットする",
   "refresh": "更新",
-  "empty": "データなし"
+  "empty": "データなし",
+  "resetFailed": "リセットを確認できません。ChatGPT で確認してください。"
 }

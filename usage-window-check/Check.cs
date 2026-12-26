@@ -42,9 +42,13 @@ sealed partial class UsageWindow
                 <!doctype html><meta charset="UTF-8">
                 <button aria-label="Profile for Demo {n}">Profile</button>
                 <section><div>5-hour limit</div><div id="timer" title="{DateTime.UtcNow.AddHours(2):O}">Resets in 2h</div><div id="short">{n * 10}% left</div></section>
-                <section><div>Weekly limit</div><div title="{DateTime.UtcNow.AddDays(3):O}">Resets in 3d</div><div>40% left</div></section>
+                <section><div>Weekly limit</div><div title="{DateTime.UtcNow.AddDays(3):O}">Resets in 3d</div><div id="week">40% left</div></section>
                 <section style="margin-top:1100px;height:850px"><h2>Usage limit resets</h2><div>Available</div><div id="count">2</div>
-                <button onclick="window.used=true">Use reset</button></section>
+                <button id="use" onclick="document.querySelector('dialog').showModal()">Use reset</button></section>
+                <dialog>Reset usage limits?
+                <label><input type="radio" name="window" checked>5 hours</label>
+                <label><input type="radio" name="window" id="both">Both limits</label>
+                <button onclick="if(!document.getElementById('both').checked)return;window.used=(window.used||0)+1;document.getElementById('count').textContent='1';document.getElementById('short').textContent='100% left';document.getElementById('week').textContent='100% left';this.parentNode.close()">Confirm reset</button></dialog>
                 """ : "";
             args.Response = core.Environment.CreateWebResourceResponse(new MemoryStream(Encoding.UTF8.GetBytes(html)),
                 200, "OK", "Content-Type: text/html; charset=utf-8");
@@ -113,6 +117,35 @@ sealed partial class UsageWindow
         Expect(File.ReadAllText(fifth.file).Contains("\"availableResets\":0"), "zero balance published");
         Close();
         Expect(!Visible && !IsDisposed, "closing the login window keeps background mode");
+        var target = pages[Demo(2).key];
+        string[] RequestArgs()
+        {
+            using var sample = JsonDocument.Parse(File.ReadAllText(target.file));
+            return ["--use-reset", target.profile.key, "2", sample.RootElement.GetProperty("at").ToString()];
+        }
+        var args = RequestArgs();
+        Expect(!await SendReset(["--use-reset", target.profile.key, "1", args[3]]), "balance mismatch rejected");
+        Expect(!await SendReset(["--use-reset", target.profile.key, "2", "1"]), "expired request rejected");
+        await target.web.ExecuteScriptAsync("document.getElementById('use').disabled=true");
+        Expect(!await SendReset(args), "disabled site action rejected");
+        await target.web.ExecuteScriptAsync("document.getElementById('use').disabled=false");
+        Expect(await SendReset(args), "confirmed reset via background process");
+        Expect(!Visible && target.shown is { primary: 100, secondary: 100, availableResets: 1 }, "both limits restored in background");
+        Expect(!await SendReset(args) && await target.web.ExecuteScriptAsync("window.used") == "1", "replayed reset rejected");
+        Expect(pages[Demo(1).key].shown?.primary == 10 && pages[Demo(3).key].shown?.availableResets == 2, "other accounts unchanged");
+        target = pages[Demo(3).key];
+        await target.web.ExecuteScriptAsync("""
+            document.querySelector("h2").textContent="Сброс лимита использования"
+            document.querySelector("h2 + div").textContent="Доступно"
+            const button = document.getElementById("use")
+            button.textContent="Использовать сброс"
+            button.onclick=()=>{
+              document.getElementById("count").textContent="1"
+              document.getElementById("short").textContent="100% left"
+            }
+            """);
+        Expect(await SendReset(RequestArgs()) && target.shown is { primary: 100, secondary: 40, availableResets: 1 },
+            "Russian one-step action publishes only actual changes");
         Publish(5);
         await fifth.web.ExecuteScriptAsync("document.getElementById('short').textContent='17% left'");
         await Until(() => File.ReadAllText(fifth.file).Contains("\"primary\":17"), "live DOM update");

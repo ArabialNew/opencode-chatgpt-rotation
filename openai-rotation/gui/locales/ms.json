@@ -7,5 +7,6 @@
   "balance": "Tetapan semula tersedia",
   "use": "Tetapkan semula",
   "refresh": "Muat semula",
-  "empty": "Tiada data"
+  "empty": "Tiada data",
+  "resetFailed": "Tetapan semula belum disahkan. Semak ChatGPT."
 }

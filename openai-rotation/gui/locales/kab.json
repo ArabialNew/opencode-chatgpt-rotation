@@ -7,5 +7,6 @@
   "balance": "Allusen i yellan",
   "use": "Ales awennez",
   "refresh": "Smiren",
-  "empty": "Ulac isefka"
+  "empty": "Ulac isefka",
+  "resetFailed": "Allus ur yettwasentem ara. Senqed deg ChatGPT."
 }

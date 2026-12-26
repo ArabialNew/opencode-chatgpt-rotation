@@ -19,6 +19,7 @@ try
 
     Run(true);
     Check(File.Exists(helper) && !File.ReadAllText(script).Contains("__USAGE_WINDOW__"), "clean install");
+    Check(!File.ReadAllText(Path.Combine(config, "local-openai-rotation", "gui", "accounts.js")).Contains("__USAGE_WINDOW__"), "reset helper path");
     File.WriteAllText(profile, "saved");
     const string existing = """{"plugins":["other"],"extra":{"value":"тест"}}""";
     File.WriteAllText(file, existing);

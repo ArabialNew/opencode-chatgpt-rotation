@@ -7,5 +7,6 @@
   "balance": "Redefinições disponíveis",
   "use": "Redefinir",
   "refresh": "Atualizar",
-  "empty": "Sem dados"
+  "empty": "Sem dados",
+  "resetFailed": "Redefinição não confirmada. Confira no ChatGPT."
 }

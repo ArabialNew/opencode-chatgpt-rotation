@@ -7,5 +7,6 @@
   "balance": "Tilgængelige nulstillinger",
   "use": "Nulstil",
   "refresh": "Opdater",
-  "empty": "Ingen data"
+  "empty": "Ingen data",
+  "resetFailed": "Nulstilling ikke bekræftet. Tjek ChatGPT."
 }

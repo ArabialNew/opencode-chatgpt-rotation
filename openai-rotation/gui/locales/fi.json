@@ -7,5 +7,6 @@
   "balance": "Nollauksia jäljellä",
   "use": "Nollaa",
   "refresh": "Päivitä",
-  "empty": "Ei tietoja"
+  "empty": "Ei tietoja",
+  "resetFailed": "Nollausta ei vahvistettu. Tarkista ChatGPT:stä."
 }

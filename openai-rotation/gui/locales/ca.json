@@ -7,5 +7,6 @@
   "balance": "Restabliments disponibles",
   "use": "Restableix",
   "refresh": "Actualitza",
-  "empty": "Sense dades"
+  "empty": "Sense dades",
+  "resetFailed": "Restabliment no confirmat. Comprova ChatGPT."
 }

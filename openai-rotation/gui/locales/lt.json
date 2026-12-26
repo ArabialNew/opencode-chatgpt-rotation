@@ -7,5 +7,6 @@
   "balance": "Galimi atkūrimai",
   "use": "Atkurti limitą",
   "refresh": "Atnaujinti",
-  "empty": "Nėra duomenų"
+  "empty": "Nėra duomenų",
+  "resetFailed": "Atkūrimas nepatvirtintas. Patikrinkite „ChatGPT“."
 }
