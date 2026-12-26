@@ -1,0 +1,11 @@
+{
+  "title": "ChatGPT-tilit",
+  "remaining": "Jäljellä olevat kiintiöt ja käytettävissä olevat nollaukset",
+  "primary": "5 t",
+  "secondary": "Viikko",
+  "active": "Aktiivinen",
+  "balance": "Nollauksia jäljellä",
+  "use": "Nollaa",
+  "refresh": "Päivitä",
+  "empty": "Ei tietoja"
+}

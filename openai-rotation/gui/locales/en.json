@@ -1,0 +1,11 @@
+{
+  "title": "ChatGPT accounts",
+  "remaining": "Remaining usage limits and available resets",
+  "primary": "5 hours",
+  "secondary": "Weekly",
+  "active": "Active",
+  "balance": "Available resets",
+  "use": "Use reset",
+  "refresh": "Refresh",
+  "empty": "No data available"
+}

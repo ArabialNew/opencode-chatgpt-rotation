@@ -1,0 +1,11 @@
+{
+  "title": "ChatGPT 账户",
+  "remaining": "剩余额度和可用重置次数",
+  "primary": "5 小时",
+  "secondary": "每周",
+  "active": "当前",
+  "balance": "可用重置次数",
+  "use": "重置额度",
+  "refresh": "刷新",
+  "empty": "暂无数据"
+}

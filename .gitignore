@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+dist/
+node_modules/
+.vs/
+*.user
+*.log
+.env*
+profiles/
+data/

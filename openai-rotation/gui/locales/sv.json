@@ -1,0 +1,11 @@
+{
+  "title": "ChatGPT-konton",
+  "remaining": "Återstående kvoter och tillgängliga återställningar",
+  "primary": "5 tim",
+  "secondary": "Vecka",
+  "active": "Aktivt",
+  "balance": "Tillgängliga återställningar",
+  "use": "Återställ",
+  "refresh": "Uppdatera",
+  "empty": "Inga data"
+}

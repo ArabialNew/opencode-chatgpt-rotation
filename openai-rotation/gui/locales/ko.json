@@ -1,0 +1,11 @@
+{
+  "title": "ChatGPT 계정",
+  "remaining": "남은 사용량 및 사용 가능한 초기화 횟수",
+  "primary": "5시간",
+  "secondary": "주간",
+  "active": "사용 중",
+  "balance": "초기화 가능 횟수",
+  "use": "한도 초기화",
+  "refresh": "새로고침",
+  "empty": "데이터 없음"
+}

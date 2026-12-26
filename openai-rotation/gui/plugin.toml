@@ -1,0 +1,7 @@
+id = "local-openai-rotation"
+name = "Ротация OpenAI"
+version = "1.3.0"
+app = "app.js"
+contract = "1.23"
+capabilities = ["server-rpc", "process"]
+description = "Индикатор лимитов и уведомления о переключении аккаунтов ChatGPT"

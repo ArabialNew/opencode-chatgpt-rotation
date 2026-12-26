@@ -1,0 +1,11 @@
+{
+  "title": "ChatGPT-Konten",
+  "remaining": "Verbleibende Kontingente und verfügbare Zurücksetzungen",
+  "primary": "5 Std.",
+  "secondary": "Woche",
+  "active": "Aktiv",
+  "balance": "Verfügbare Zurücksetzungen",
+  "use": "Zurücksetzen",
+  "refresh": "Aktualisieren",
+  "empty": "Keine Daten verfügbar"
+}

@@ -1,0 +1,11 @@
+{
+  "title": "ChatGPT アカウント",
+  "remaining": "利用上限の残りとリセット可能回数",
+  "primary": "5 時間",
+  "secondary": "週間",
+  "active": "使用中",
+  "balance": "リセット可能回数",
+  "use": "リセットする",
+  "refresh": "更新",
+  "empty": "データなし"
+}

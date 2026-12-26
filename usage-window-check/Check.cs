@@ -1,0 +1,133 @@
+using System.IO;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Web.WebView2.Core;
+
+static class Check
+{
+    [STAThread] static int Main() => UsageWindow.CheckWindow();
+}
+
+sealed partial class UsageWindow
+{
+    protected override bool ShowWithoutActivation => true;
+    static void Expect(bool ok, string detail)
+    {
+        if (!ok) throw new Exception(detail);
+        Console.WriteLine("OK " + detail);
+    }
+    static async Task Until(Func<bool> test, string step)
+    {
+        var end = DateTime.UtcNow.AddSeconds(25);
+        while (!test())
+        {
+            if (DateTime.UtcNow > end) throw new Exception("Timeout: " + step);
+            await Task.Delay(50);
+        }
+    }
+    static Profile Demo(int n) => new(n.ToString("x32"), n, "OpenAI " + n, n <= 4 ? "Demo " + n : null);
+    static void Publish(int count)
+    {
+        var path = Path.Combine(Data, "profiles.json");
+        File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(Enumerable.Range(1, count).Select(Demo)));
+        File.Move(path + ".tmp", path, true);
+    }
+    static void Stub(CoreWebView2 core)
+    {
+        core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All, CoreWebView2WebResourceRequestSourceKinds.All);
+        core.WebResourceRequested += (_, args) =>
+        {
+            var n = Convert.ToInt32(Path.GetFileName(core.Environment.UserDataFolder), 16);
+            var html = args.Request.Uri == Usage ? $"""
+                <!doctype html><meta charset="UTF-8">
+                <button aria-label="Profile for Demo {n}">Profile</button>
+                <section><div>5-hour limit</div><div id="timer" title="{DateTime.UtcNow.AddHours(2):O}">Resets in 2h</div><div id="short">{n * 10}% left</div></section>
+                <section><div>Weekly limit</div><div title="{DateTime.UtcNow.AddDays(3):O}">Resets in 3d</div><div>40% left</div></section>
+                <section style="margin-top:1100px;height:850px"><h2>Usage limit resets</h2><div>Available</div><div id="count">2</div>
+                <button onclick="window.used=true">Use reset</button></section>
+                """ : "";
+            args.Response = core.Environment.CreateWebResourceResponse(new MemoryStream(Encoding.UTF8.GetBytes(html)),
+                200, "OK", "Content-Type: text/html; charset=utf-8");
+        };
+    }
+    public static int CheckWindow()
+    {
+        Root = Path.Combine(Path.GetTempPath(), "opencode", "usage-offline-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Data);
+        ApplicationConfiguration.Initialize();
+        int result = 1;
+        using (var form = new UsageWindow(true, Stub) { Opacity = 0, StartPosition = FormStartPosition.Manual, Location = new Point(-5000, -5000) })
+        {
+            _ = form.Handle;
+            form.BeginInvoke(async () =>
+            {
+                try { await form.RunChecks(); result = 0; }
+                catch (Exception e)
+                {
+                    Console.Error.WriteLine(e);
+                    foreach (var page in form.pages.Values) Console.Error.WriteLine(page.profile.number + " " + page.info.Text);
+                }
+                finally { Application.ExitThread(); }
+            });
+            Application.Run();
+        }
+        for (var i = 0; i < 60; i++)
+        {
+            try { Directory.Delete(Root, true); break; }
+            catch (Exception e) when (i < 59 && e is IOException or UnauthorizedAccessException) { Thread.Sleep(100); }
+        }
+        return result;
+    }
+    async Task RunChecks()
+    {
+        for (var i = 1; i <= 4; i++) File.WriteAllText(Path.Combine(Data, Demo(i).key + ".confirmed"), "1");
+        Publish(4);
+        Sync();
+        await Until(() => pages.Count == 4 && pages.Values.All(p => File.Exists(p.file)), "four legacy logins");
+        Expect(!Visible, "four confirmed profiles start hidden");
+        Publish(5);
+        await Until(() => pages.Count == 5 && Visible, "show on new profile");
+        var fifth = pages[Demo(5).key];
+        Expect(tabs.SelectedTab == fifth.tab, "new tab selected automatically");
+        await Until(() => fifth.confirm.Enabled, "Usage parsed for fifth profile");
+        Expect(!File.Exists(fifth.file) && fifth.shown?.identity == "Demo 5", "unconfirmed account cannot publish");
+        await Confirm(fifth);
+        await Until(() => File.Exists(fifth.file), "confirmation persisted");
+        var json = JsonDocument.Parse(File.ReadAllText(fifth.file)).RootElement;
+        Expect(json.GetProperty("primary").GetDouble() == 50 && json.GetProperty("secondary").GetDouble() == 40 &&
+            json.GetProperty("name").GetString() == "Demo 5", "fifth account publishes both windows");
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        Expect(Math.Abs(json.GetProperty("primaryReset").GetInt64() - now - 7200000) < 30000 &&
+            Math.Abs(json.GetProperty("secondaryReset").GetInt64() - now - 259200000) < 30000, "independent reset times reach disk");
+        var updated = now + 3600000;
+        await fifth.web.ExecuteScriptAsync($"document.getElementById('timer').title=new Date({updated}).toISOString()");
+        await Until(() => File.ReadAllText(fifth.file).Contains($"\"primaryReset\":{updated}"), "timer-only update");
+        Expect(fifth.shown?.primary == 50, "changed timer published with unchanged percentage");
+        Expect(json.GetProperty("availableResets").GetInt32() == 2, "manual reset count is independent of scheduled dates");
+        tabs.SelectedIndex = 0;
+        File.WriteAllText(Path.Combine(Data, fifth.profile.key + ".showreset"), "");
+        await Until(() => tabs.SelectedTab == fifth.tab && !fifth.busy, "requested account shown");
+        Expect(await fifth.web.ExecuteScriptAsync("window.scrollY>0 && !window.used") == "true", "opens reset section without spending");
+        await fifth.web.ExecuteScriptAsync("document.getElementById('count').textContent='0'");
+        await Until(() => fifth.shown?.availableResets == 0, "reset balance change");
+        Expect(File.ReadAllText(fifth.file).Contains("\"availableResets\":0"), "zero balance published");
+        Close();
+        Expect(!Visible && !IsDisposed, "closing the login window keeps background mode");
+        Publish(5);
+        await fifth.web.ExecuteScriptAsync("document.getElementById('short').textContent='17% left'");
+        await Until(() => File.ReadAllText(fifth.file).Contains("\"primary\":17"), "live DOM update");
+        Expect(!Visible, "repeated profile events do not reopen login");
+        await fifth.web.ExecuteScriptAsync("document.querySelector('button').ariaLabel='Profile for Demo 55'");
+        await Until(() => !File.Exists(fifth.file), "wrong profile discarded");
+        Expect(!fifth.confirm.Enabled, "wrong identity cannot publish");
+        Publish(4);
+        await Until(() => pages.Count == 4 && fifth.tab.IsDisposed, "removed profile disposed");
+        Expect(!File.Exists(fifth.file) && !File.Exists(fifth.marker) && !Visible, "removal clears binding and sample");
+        Publish(5);
+        await Until(() => Visible && pages.Count == 5, "re-add");
+        Expect(!pages[Demo(5).key].confirmed, "re-add needs fresh confirmation");
+        await Until(() => pages[Demo(5).key].confirm.Enabled, "re-added profile ready");
+        Publish(0);
+        await Until(() => pages.Count == 0, "all test browsers closed");
+    }
+}

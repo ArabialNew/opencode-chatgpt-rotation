@@ -1,0 +1,11 @@
+{
+  "title": "ChatGPT-konti",
+  "remaining": "Resterende kvoter og tilgængelige nulstillinger",
+  "primary": "5 timer",
+  "secondary": "Uge",
+  "active": "Aktiv",
+  "balance": "Tilgængelige nulstillinger",
+  "use": "Nulstil",
+  "refresh": "Opdater",
+  "empty": "Ingen data"
+}

@@ -1,0 +1,11 @@
+{
+  "title": "ChatGPT-kontoer",
+  "remaining": "Gjenværende kvoter og tilgjengelige tilbakestillinger",
+  "primary": "5 timer",
+  "secondary": "Uke",
+  "active": "Aktiv",
+  "balance": "Tilgjengelige tilbakestillinger",
+  "use": "Tilbakestill",
+  "refresh": "Oppdater",
+  "empty": "Ingen data"
+}
