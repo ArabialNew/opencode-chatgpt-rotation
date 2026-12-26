@@ -8,5 +8,9 @@
   "use": "重設額度",
   "refresh": "重新整理",
   "empty": "暫無資料",
-  "resetFailed": "尚未確認重設。請先在 ChatGPT 中查看。"
+  "resetFailed": "尚未確認重設。請先在 ChatGPT 中查看。",
+  "resume": "自動繼續工作",
+  "resumeHint": "當同一帳戶的兩項額度均可用時，立即繼續暫停的工作。",
+  "waiting": "等待中",
+  "saveFailed": "無法儲存設定"
 }

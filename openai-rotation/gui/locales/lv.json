@@ -8,5 +8,9 @@
   "use": "Atiestatīt",
   "refresh": "Atsvaidzināt",
   "empty": "Nav datu",
-  "resetFailed": "Atiestatīšana nav apstiprināta. Pārbaudiet ChatGPT."
+  "resetFailed": "Atiestatīšana nav apstiprināta. Pārbaudiet ChatGPT.",
+  "resume": "Automātiska atsākšana",
+  "resumeHint": "Atsākt uzdevumus, kad abas kvotas pieejamas vienā kontā.",
+  "waiting": "Gaida",
+  "saveFailed": "Neizdevās saglabāt iestatījumu"
 }

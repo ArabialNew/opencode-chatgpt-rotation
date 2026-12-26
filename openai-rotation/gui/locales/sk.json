@@ -8,5 +8,9 @@
   "use": "Obnoviť limit",
   "refresh": "Aktualizovať",
   "empty": "Žiadne údaje",
-  "resetFailed": "Obnovenie nebolo potvrdené. Skontrolujte ChatGPT."
+  "resetFailed": "Obnovenie nebolo potvrdené. Skontrolujte ChatGPT.",
+  "resume": "Automatické pokračovanie",
+  "resumeHint": "Pokračovať v úlohách, keď budú oba limity dostupné na jednom účte.",
+  "waiting": "Čaká",
+  "saveFailed": "Nastavenie sa nepodarilo uložiť"
 }

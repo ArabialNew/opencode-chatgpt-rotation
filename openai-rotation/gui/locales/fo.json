@@ -8,5 +8,9 @@
   "use": "Endurstilla",
   "refresh": "Dagfør",
   "empty": "Ongar upplýsingar",
-  "resetFailed": "Endurstilling ikki váttað. Kanna í ChatGPT."
+  "resetFailed": "Endurstilling ikki váttað. Kanna í ChatGPT.",
+  "resume": "Halt sjálvvirkandi fram",
+  "resumeHint": "Halt fram tá báðar kvoturnar eru tøkar á somu kontu.",
+  "waiting": "Bíðar",
+  "saveFailed": "Fekk ikki goymt stillingina"
 }

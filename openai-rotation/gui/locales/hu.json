@@ -8,5 +8,9 @@
   "use": "Visszaállítás",
   "refresh": "Frissítés",
   "empty": "Nincs adat",
-  "resetFailed": "A visszaállítás nincs megerősítve. Ellenőrizze a ChatGPT-ben."
+  "resetFailed": "A visszaállítás nincs megerősítve. Ellenőrizze a ChatGPT-ben.",
+  "resume": "Feladatok automatikus folytatása",
+  "resumeHint": "Folytatás, ha egy fiókban mindkét keret elérhető.",
+  "waiting": "Várakozik",
+  "saveFailed": "A beállítás mentése sikertelen"
 }

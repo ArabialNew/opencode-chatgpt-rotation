@@ -8,5 +8,9 @@
   "use": "Nulstil",
   "refresh": "Opdater",
   "empty": "Ingen data",
-  "resetFailed": "Nulstilling ikke bekræftet. Tjek ChatGPT."
+  "resetFailed": "Nulstilling ikke bekræftet. Tjek ChatGPT.",
+  "resume": "Genoptag opgaver automatisk",
+  "resumeHint": "Fortsæt, når begge kvoter er tilgængelige på samme konto.",
+  "waiting": "Venter",
+  "saveFailed": "Kunne ikke gemme indstillingen"
 }

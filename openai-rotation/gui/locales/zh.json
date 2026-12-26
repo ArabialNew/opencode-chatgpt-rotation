@@ -8,5 +8,9 @@
   "use": "重置额度",
   "refresh": "刷新",
   "empty": "暂无数据",
-  "resetFailed": "未确认重置。请先在 ChatGPT 中查看。"
+  "resetFailed": "未确认重置。请先在 ChatGPT 中查看。",
+  "resume": "自动恢复任务",
+  "resumeHint": "当同一账户的两项额度均可用时，立即恢复暂停的任务。",
+  "waiting": "等待中",
+  "saveFailed": "无法保存设置"
 }

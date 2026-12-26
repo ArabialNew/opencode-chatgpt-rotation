@@ -8,5 +8,9 @@
   "use": "Use reset",
   "refresh": "Refresh",
   "empty": "No data available",
-  "resetFailed": "Reset not verified. Check ChatGPT before trying again."
+  "resetFailed": "Reset not verified. Check ChatGPT before trying again.",
+  "resume": "Auto-resume tasks",
+  "resumeHint": "Resume paused sessions as soon as both limits are available on one account.",
+  "waiting": "Waiting",
+  "saveFailed": "Could not save setting"
 }

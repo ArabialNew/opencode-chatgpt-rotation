@@ -18,6 +18,7 @@ export function meter(storage, folder = null, profileKey = profileLookup(folder)
   }
   const load = async (id) => (await storage?.get(`usage-${id}`).catch(() => null)) ?? memory.get(id)
   return {
+    ref: profileKey,
     async observe(id, headers) {
       const observed = {}
       for (const name of ["primary", "secondary"]) {

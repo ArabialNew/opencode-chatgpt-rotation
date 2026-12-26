@@ -8,5 +8,9 @@
   "use": "Atkurti limitą",
   "refresh": "Atnaujinti",
   "empty": "Nėra duomenų",
-  "resetFailed": "Atkūrimas nepatvirtintas. Patikrinkite „ChatGPT“."
+  "resetFailed": "Atkūrimas nepatvirtintas. Patikrinkite „ChatGPT“.",
+  "resume": "Automatinis užduočių tęsimas",
+  "resumeHint": "Tęsti, kai abi kvotos pasiekiamos toje pačioje paskyroje.",
+  "waiting": "Laukia",
+  "saveFailed": "Nepavyko išsaugoti nuostatos"
 }

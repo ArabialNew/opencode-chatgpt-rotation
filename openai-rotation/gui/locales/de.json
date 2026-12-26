@@ -8,5 +8,9 @@
   "use": "Zurücksetzen",
   "refresh": "Aktualisieren",
   "empty": "Keine Daten verfügbar",
-  "resetFailed": "Zurücksetzung nicht bestätigt. Bitte in ChatGPT prüfen."
+  "resetFailed": "Zurücksetzung nicht bestätigt. Bitte in ChatGPT prüfen.",
+  "resume": "Aufgaben automatisch fortsetzen",
+  "resumeHint": "Pausierte Aufgaben fortsetzen, sobald ein Konto beide Kontingente hat.",
+  "waiting": "Wartend",
+  "saveFailed": "Einstellung konnte nicht gespeichert werden"
 }

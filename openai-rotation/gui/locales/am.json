@@ -8,5 +8,9 @@
   "use": "ዳግም አስጀምር",
   "refresh": "አድስ",
   "empty": "ውሂብ የለም",
-  "resetFailed": "ዳግም ማስጀመሩ አልተረጋገጠም። ChatGPT ይመልከቱ።"
+  "resetFailed": "ዳግም ማስጀመሩ አልተረጋገጠም። ChatGPT ይመልከቱ።",
+  "resume": "ስራዎችን በራስ ሰር ቀጥል",
+  "resumeHint": "ሁለቱም ኮታዎች በአንድ መለያ ሲገኙ ቀጥል።",
+  "waiting": "በመጠበቅ ላይ",
+  "saveFailed": "ቅንብሩ አልተቀመጠም"
 }

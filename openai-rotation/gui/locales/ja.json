@@ -8,5 +8,9 @@
   "use": "リセットする",
   "refresh": "更新",
   "empty": "データなし",
-  "resetFailed": "リセットを確認できません。ChatGPT で確認してください。"
+  "resetFailed": "リセットを確認できません。ChatGPT で確認してください。",
+  "resume": "タスクの自動再開",
+  "resumeHint": "1 つのアカウントで両方の利用枠が回復したら、タスクを再開します。",
+  "waiting": "待機中",
+  "saveFailed": "設定を保存できませんでした"
 }

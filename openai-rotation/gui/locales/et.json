@@ -8,5 +8,9 @@
   "use": "Lähtesta",
   "refresh": "Värskenda",
   "empty": "Andmed puuduvad",
-  "resetFailed": "Lähtestamine kinnitamata. Kontrolli ChatGPT-s."
+  "resetFailed": "Lähtestamine kinnitamata. Kontrolli ChatGPT-s.",
+  "resume": "Ülesannete automaatne jätkamine",
+  "resumeHint": "Jätka, kui mõlemad kvoodid on samal kontol saadaval.",
+  "waiting": "Ootel",
+  "saveFailed": "Seadet ei saanud salvestada"
 }

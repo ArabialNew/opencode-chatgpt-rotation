@@ -16,7 +16,9 @@ export default {
     const usage = meter(ctx.storage, folder, profileKey)
     const { list, active } = accountDirectory(ctx)
     let phase = "waiting"
-    let bridge
+    let bridge, resume
+    const preference = "auto-resume-on-quota"
+    const enabled = ctx.storage ? (await ctx.storage.get(preference).catch(() => false)) === true : false
     let snapshots = Promise.resolve()
     function snapshot() {
       const result = snapshots.then(async () => {
@@ -37,7 +39,14 @@ export default {
       async limits(input = {}) {
         const data = await snapshot()
         if (input.verify) bridge?.request()
-        return data
+        return { ...data, ...(resume?.status() ?? { autoResume: enabled, waiting: 0 }) }
+      },
+      async autoResume({ enabled }) {
+        if (!resume || typeof enabled !== "boolean" || !ctx.storage) throw Error("Settings unavailable")
+        await ctx.storage.set(preference, enabled)
+        const status = resume.configure(enabled)
+        await events.emit("changed", {}).catch(() => {})
+        return status
       },
       async manage({ ref, action }) {
         if (!folder || !bridge) return { ok: false }
@@ -60,13 +69,23 @@ export default {
         return { accounts, active: connected }
       },
     })
-    bridge = await connectUsage(folder, () => events.emit("changed", {}), profileKey).catch(() => null)
+    bridge = await connectUsage(
+      folder,
+      () => {
+        resume?.check()
+        return events.emit("changed", {})
+      },
+      profileKey,
+    ).catch(() => null)
     const notify = async (message, stop = false) => {
       try {
         await events.emit("notice", { message, stop })
       } catch {}
     }
-    await registerRotation(ctx, { list, active, usage, bridge, notify, events })
-    return () => bridge?.close()
+    resume = await registerRotation(ctx, { list, active, usage, bridge, notify, events, snapshot, enabled })
+    return () => {
+      resume.close()
+      bridge?.close()
+    }
   },
 }

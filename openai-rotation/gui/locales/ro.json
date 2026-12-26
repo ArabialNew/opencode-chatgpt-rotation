@@ -8,5 +8,9 @@
   "use": "Resetează limita",
   "refresh": "Actualizează",
   "empty": "Nu există date",
-  "resetFailed": "Resetare neconfirmată. Verifică în ChatGPT."
+  "resetFailed": "Resetare neconfirmată. Verifică în ChatGPT.",
+  "resume": "Reluare automată",
+  "resumeHint": "Reia sarcinile când ambele cote sunt disponibile pe același cont.",
+  "waiting": "În așteptare",
+  "saveFailed": "Setarea nu a fost salvată"
 }

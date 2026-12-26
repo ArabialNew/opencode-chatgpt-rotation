@@ -8,5 +8,9 @@
   "use": "Limitni tiklash",
   "refresh": "Yangilash",
   "empty": "Maʼlumot yoʻq",
-  "resetFailed": "Tiklash tasdiqlanmadi. ChatGPT’da tekshiring."
+  "resetFailed": "Tiklash tasdiqlanmadi. ChatGPT’da tekshiring.",
+  "resume": "Vazifalarni avtomatik davom ettirish",
+  "resumeHint": "Bitta hisobda ikkala limit ham mavjud bo‘lganda davom eting.",
+  "waiting": "Kutilmoqda",
+  "saveFailed": "Sozlama saqlanmadi"
 }

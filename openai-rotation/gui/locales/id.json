@@ -8,5 +8,9 @@
   "use": "Reset kuota",
   "refresh": "Segarkan",
   "empty": "Tidak ada data",
-  "resetFailed": "Reset belum dikonfirmasi. Periksa ChatGPT."
+  "resetFailed": "Reset belum dikonfirmasi. Periksa ChatGPT.",
+  "resume": "Lanjutkan tugas otomatis",
+  "resumeHint": "Lanjutkan saat kedua kuota tersedia di satu akun.",
+  "waiting": "Menunggu",
+  "saveFailed": "Gagal menyimpan pengaturan"
 }

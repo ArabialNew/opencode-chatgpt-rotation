@@ -830,6 +830,12 @@ test("Desktop credential events drive the actual server RPC, profile file and ri
   await sample(fifth, 90, 10)
   await waitFor(() => title().match(/осталось 50%.*осталось 50%/))
   const snapshot = await methods.limits({})
+  assert.equal(snapshot.autoResume, false)
+  assert.deepEqual(await methods.autoResume({ enabled: true }), { autoResume: true, waiting: 0 })
+  assert.equal(storage.get("auto-resume-on-quota"), true)
+  assert.equal((await methods.limits({})).autoResume, true)
+  await methods.autoResume({ enabled: false })
+  assert.equal(storage.get("auto-resume-on-quota"), false)
   assert.equal(snapshot.rows[4].name, "Account 5")
   assert.equal(snapshot.rows[4].number, 5)
   assert.equal(snapshot.rows[4].primary, 90)
@@ -887,6 +893,7 @@ test("settings page localizes every installed catalog, follows language and uses
     local = true,
     verified = 0
   const actions = []
+  let autoResume = false
   let consent = false,
     now = Date.now(),
     confirmSpec
@@ -915,6 +922,10 @@ test("settings page localizes every installed catalog, follows language and uses
       IsLocal: () => local,
       RpcAsync: async (id, method, input, options) => {
         if (method === "limits") return { ok: true, json: { output: { rows } } }
+        if (method === "autoResume") {
+          autoResume = input.enabled
+          return { ok: true, json: { output: { autoResume, waiting: 0 } } }
+        }
         actions.push([id, method, input.action, input.ref, options.server])
         return { ok: true, json: { output: { ok: true } } }
       },
@@ -947,7 +958,7 @@ test("settings page localizes every installed catalog, follows language and uses
   }))
   const panel = module.exports(
     ctx,
-    () => ({ rows }),
+    () => ({ rows, autoResume, waiting: autoResume ? 2 : 0 }),
     () => verified++,
   )
   assert.equal(page.title, "ChatGPT accounts")
@@ -989,6 +1000,12 @@ test("settings page localizes every installed catalog, follows language and uses
   assert.equal(controls(3)[2].name, "iconButton")
   route({ kind: "settings", settingsPage: page.id })
   assert.equal(verified, 3)
+  const card = () => page.render().children[2].children[0]
+  assert.equal(card().children.name, "switch")
+  assert.equal(card().children.props.checked, false)
+  await card().children.props.onChange({ checked: true })
+  assert.equal(card().children.props.checked, true)
+  assert.match(card().props.title, /Waiting: 2/)
   const files = readdirSync(folder).filter((f) => f.endsWith(".json"))
   for (const file of files) {
     lang = file.slice(0, -5)
@@ -997,6 +1014,8 @@ test("settings page localizes every installed catalog, follows language and uses
     assert.deepEqual(Object.keys(data), Object.keys(catalog("en")))
     assert.ok(Object.values(data).every((v) => v.trim().length))
     assert.equal(page.title, data.title)
+    assert.ok(card().props.title.startsWith(data.resume))
+    assert.equal(card().props.description, data.resumeHint)
     assert.equal(page.renderActions().props.text, data.refresh)
     assert.ok(list()[5].props.title.endsWith(data.active))
     assert.ok(list()[5].props.description.startsWith(data.balance))
@@ -1006,3 +1025,145 @@ test("settings page localizes every installed catalog, follows language and uses
   assert.equal(page.renderActions().props.disabled, true)
   assert.equal(page.render().name, "text")
 })
+
+async function pausedSessions(t) {
+  const root = await mkdtemp(join(tmpdir(), "quota-resume-"))
+  const original = process.env.LOCALAPPDATA
+  process.env.LOCALAPPDATA = root
+  const hooks = {},
+    events = [],
+    switches = [],
+    runs = new Map()
+  const folder = join(root, "OpenCodeUsage", "data")
+  const accounts = ["a", "b"].map((id) => ({ id, type: "credential", method: "oauth" }))
+  const model = { providerID: "openai", id: "demo", variant: "high" }
+  const storage = new Map([["auto-resume-on-quota", true]])
+  let active = accounts[0],
+    methods,
+    close
+  t.after(async () => {
+    close?.()
+    if (original === undefined) delete process.env.LOCALAPPDATA
+    else process.env.LOCALAPPDATA = original
+    await rm(root, { force: true, recursive: true, maxRetries: 3 })
+  })
+  close = await plugin.setup({
+    storage: { get: async (k) => storage.get(k), set: async (k, v) => storage.set(k, v) },
+    rpc: {
+      register: async (_, handlers) => {
+        methods = handlers
+        return { events: { emit: async (name) => events.push(name) } }
+      },
+    },
+    session: {
+      hook: (key, handler) => (hooks[key] = handler),
+      get: async ({ sessionID }) => ({ time: runs.get(sessionID) }),
+    },
+    integration: { get: async () => ({ connections: accounts }), connection: { active: async () => active } },
+    model: { list: async () => [{ id: model.id, providerID: "openai", variants: [{ id: "high" }] }] },
+    credential: {
+      activate: async ({ credentialID }) => {
+        switches.push(credentialID)
+        active = accounts.find((a) => a.id === credentialID)
+      },
+    },
+  })
+  const refs = (await methods.limits({})).rows.map((r) => r.ref)
+  async function sample(n, primary, secondary, at = Date.now()) {
+    const name = `Demo ${n}`
+    await writeFile(join(folder, refs[n] + ".confirmed"), JSON.stringify(name))
+    await writeFile(join(folder, refs[n] + ".json"), JSON.stringify({ name, primary, secondary, at }))
+  }
+  await sample(0, 0, 10)
+  await sample(1, 10, 0)
+  async function request(sessionID) {
+    runs.set(sessionID, { busy: 1 })
+    await hooks["model.request"]({ sessionID, kind: "primary", model })
+  }
+  async function retry(sessionID, attempt = 2, status = 429, message = "usage_limit_reached") {
+    const e = { sessionID, attempt, model, error: { status, message } }
+    await hooks.retry(e)
+    return e.decision
+  }
+  async function wait(n) {
+    for (let i = 0; i < 100; i++) {
+      if ((await methods.limits({})).waiting === n) return
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    assert.fail(`expected ${n} sessions`)
+  }
+  async function exhaust() {
+    await request("first")
+    assert.equal((await retry("first")).retry, true)
+    await request("first")
+    const result = retry("first", 3)
+    await wait(1)
+    return { result }
+  }
+  return { methods, hooks, sample, request, retry, wait, exhaust, switches, runs, accounts }
+}
+
+test(
+  "quota recovery wakes all waiting sessions exactly once on a fractional balance",
+  { timeout: 5000 },
+  async (t) => {
+    const s = await pausedSessions(t)
+    const { result } = await s.exhaust()
+    await s.request("second")
+    const second = s.retry("second")
+    await s.wait(2)
+    await s.sample(0, 100, 100, Date.now() - 700000)
+    await s.sample(1, 0, 1)
+    await new Promise((resolve) => setTimeout(resolve, 90))
+    assert.equal((await s.methods.limits({})).waiting, 2)
+    await s.sample(1, 0.01, 0.05)
+    for (const decision of await Promise.all([result, second]))
+      assert.deepEqual(decision, { retry: true, delay: 0 })
+    assert.deepEqual(s.switches, ["b", "a", "b"])
+    await s.wait(0)
+  },
+)
+test(
+  "stopped or replaced runs cannot restart, disabling releases pending retries",
+  { timeout: 5000 },
+  async (t) => {
+    const s = await pausedSessions(t)
+    const { result } = await s.exhaust()
+    await s.request("cancelled")
+    const cancelled = s.retry("cancelled")
+    await s.wait(2)
+    await s.hooks["experimental.idle"]({ sessionID: "cancelled" })
+    assert.equal((await cancelled).retry, false)
+    await s.request("replaced")
+    const replaced = s.retry("replaced")
+    await s.wait(2)
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    s.runs.set("replaced", { busy: 2 })
+    await s.sample(1, 0, 0)
+    assert.equal((await replaced).retry, false)
+    await s.methods.autoResume({ enabled: false })
+    assert.equal((await result).retry, false)
+    await s.sample(1, 90, 90)
+    await s.wait(0)
+    assert.deepEqual(s.switches, ["b", "a"])
+  },
+)
+test(
+  "no auto-resume on authentication, policy, throughput or network errors",
+  { timeout: 5000 },
+  async (t) => {
+    const s = await pausedSessions(t)
+    s.accounts.pop()
+    for (const [status, message] of [
+      [401, "needs_auth"],
+      [403, "unsupported_country"],
+      [400, "content_policy_violation"],
+      [503, "offline"],
+      [429, "tokens per minute"],
+    ]) {
+      await s.request("other")
+      assert.equal((await s.retry("other", 2, status, message)).retry, false)
+    }
+    await s.wait(0)
+  },
+)

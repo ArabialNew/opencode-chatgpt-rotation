@@ -8,5 +8,9 @@
   "use": "Tetapkan semula",
   "refresh": "Muat semula",
   "empty": "Tiada data",
-  "resetFailed": "Tetapan semula belum disahkan. Semak ChatGPT."
+  "resetFailed": "Tetapan semula belum disahkan. Semak ChatGPT.",
+  "resume": "Sambung tugas secara automatik",
+  "resumeHint": "Sambung apabila kedua-dua kuota tersedia pada satu akaun.",
+  "waiting": "Menunggu",
+  "saveFailed": "Tetapan gagal disimpan"
 }

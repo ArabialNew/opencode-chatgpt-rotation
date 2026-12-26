@@ -8,5 +8,9 @@
   "use": "Rivendos kufirin",
   "refresh": "Rifresko",
   "empty": "Nuk ka të dhëna",
-  "resetFailed": "Rivendosja nuk u konfirmua. Kontrolloni ChatGPT."
+  "resetFailed": "Rivendosja nuk u konfirmua. Kontrolloni ChatGPT.",
+  "resume": "Vazhdim automatik",
+  "resumeHint": "Vazhdo detyrat kur të dyja kuotat janë në dispozicion në një llogari.",
+  "waiting": "Në pritje",
+  "saveFailed": "Cilësimi nuk u ruajt"
 }

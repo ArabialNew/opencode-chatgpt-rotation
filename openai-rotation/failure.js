@@ -7,8 +7,19 @@ export function classify({ type, status, message, response }) {
   )
     return { stop: "Провайдер отклонил запрос. Повтор отменён." }
   if (/abort|cancel|context[_ -]?(length|overflow)/i.test(type)) return
-  if (status === 429 || /rate[._ -]?limit|usage[._ -]?limit|quota exceeded|insufficient_quota/i.test(text))
-    return { reason: "исчерпан лимит", wait: 60000 }
+  const quota = /usage[._ -]?limit|quota[._ -]?(?:exceeded|exhausted)|лимит использования/i.test(text)
+  if (status === 429 || quota || /rate[._ -]?limit|insufficient_quota/i.test(text)) {
+    const unrelated =
+      /per[_ -]?minute|requests? per|tokens? per|\b[rt]pm\b|too many concurrent|insufficient_quota|invalid_grant|token_expired|authentication.failed/i.test(
+        text,
+      )
+    return {
+      reason: "исчерпан лимит",
+      wait: 60000,
+      quota: quota && !unrelated && ![401, 403].includes(status),
+      checkBalance: status === 429 && !unrelated && !quota,
+    }
+  }
   if (
     /model_not_found|model.*(?:not available for|not supported (?:for|when)|not accessible)|access to (?:the )?model/i.test(
       text,

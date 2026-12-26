@@ -8,5 +8,9 @@
   "use": "Zresetuj limit",
   "refresh": "Odśwież",
   "empty": "Brak danych",
-  "resetFailed": "Nie potwierdzono resetu. Sprawdź w ChatGPT."
+  "resetFailed": "Nie potwierdzono resetu. Sprawdź w ChatGPT.",
+  "resume": "Automatyczne wznawianie",
+  "resumeHint": "Wznów zadania, gdy oba limity będą dostępne na jednym koncie.",
+  "waiting": "Oczekujące",
+  "saveFailed": "Nie udało się zapisać ustawienia"
 }

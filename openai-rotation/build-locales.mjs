@@ -135,6 +135,82 @@ const resetFailed = {
   dv: "ރީސެޓް ކުރެވުނުކަން ކަށަވަރުނުވޭ. ChatGPT ބަލާލާށެވެ.",
   dz: "སླར་སྒྲིག་ངེས་གཏན་མ་བྱུང་། ChatGPT ནང་ཞིབ་དཔྱད་འབད།",
 }
+const resumeMessages = new Map(
+  `
+en|Auto-resume tasks|Resume paused sessions as soon as both limits are available on one account.|Waiting|Could not save setting
+ru|Автовозобновление задач|Продолжать приостановленные задачи, как только на одном аккаунте доступны оба лимита.|Ожидают|Не удалось сохранить настройку
+uk|Автовідновлення завдань|Продовжувати завдання, щойно обидва ліміти доступні на одному акаунті.|Очікують|Не вдалося зберегти налаштування
+de|Aufgaben automatisch fortsetzen|Pausierte Aufgaben fortsetzen, sobald ein Konto beide Kontingente hat.|Wartend|Einstellung konnte nicht gespeichert werden
+fr|Reprise automatique|Reprendre les tâches dès qu’un compte dispose des deux quotas.|En attente|Échec de l’enregistrement
+es|Reanudación automática|Reanudar las tareas cuando una cuenta tenga ambas cuotas disponibles.|En espera|No se pudo guardar el ajuste
+br|Retomar tarefas automaticamente|Retomar quando uma conta tiver saldo nas duas cotas.|Aguardando|Não foi possível salvar a configuração
+pt|Retomar tarefas automaticamente|Retomar quando uma conta tiver saldo nas duas quotas.|Em espera|Não foi possível guardar a definição
+it|Ripresa automatica|Riprendi le attività quando entrambi i limiti sono disponibili su un account.|In attesa|Impossibile salvare
+pl|Automatyczne wznawianie|Wznów zadania, gdy oba limity będą dostępne na jednym koncie.|Oczekujące|Nie udało się zapisać ustawienia
+zh|自动恢复任务|当同一账户的两项额度均可用时，立即恢复暂停的任务。|等待中|无法保存设置
+zht|自動繼續工作|當同一帳戶的兩項額度均可用時，立即繼續暫停的工作。|等待中|無法儲存設定
+ja|タスクの自動再開|1 つのアカウントで両方の利用枠が回復したら、タスクを再開します。|待機中|設定を保存できませんでした
+ko|작업 자동 재개|한 계정에서 두 한도를 모두 사용할 수 있으면 작업을 재개합니다.|대기 중|설정을 저장할 수 없습니다
+ar|استئناف المهام تلقائيًا|استئناف المهام عند توفر الحصتين في حساب واحد.|قيد الانتظار|تعذر حفظ الإعداد
+fa|ادامهٔ خودکار کارها|وقتی هر دو سهمیه در یک حساب موجود شد، کارها را ادامه بده.|در انتظار|ذخیرهٔ تنظیمات ممکن نشد
+he|חידוש משימות אוטומטי|חידוש המשימות כששתי המכסות זמינות בחשבון אחד.|בהמתנה|שמירת ההגדרה נכשלה
+tr|Görevleri otomatik sürdür|Bir hesapta iki kota da kullanılabilir olduğunda devam et.|Bekleyen|Ayar kaydedilemedi
+nl|Taken automatisch hervatten|Hervat zodra beide quota op één account beschikbaar zijn.|Wachtend|Instelling opslaan mislukt
+sv|Återuppta uppgifter automatiskt|Fortsätt när båda kvoterna är tillgängliga på samma konto.|Väntar|Kunde inte spara inställningen
+no|Fortsett oppgaver automatisk|Fortsett når begge kvotene er tilgjengelige på samme konto.|Venter|Kunne ikke lagre innstillingen
+da|Genoptag opgaver automatisk|Fortsæt, når begge kvoter er tilgængelige på samme konto.|Venter|Kunne ikke gemme indstillingen
+fi|Jatka tehtäviä automaattisesti|Jatka, kun molemmat kiintiöt ovat käytettävissä samalla tilillä.|Odottaa|Asetusta ei voitu tallentaa
+is|Halda sjálfkrafa áfram|Haltu áfram þegar báðir kvótar eru tiltækir á sama reikningi.|Í bið|Ekki tókst að vista stillinguna
+fo|Halt sjálvvirkandi fram|Halt fram tá báðar kvoturnar eru tøkar á somu kontu.|Bíðar|Fekk ikki goymt stillingina
+cs|Automatické pokračování|Pokračovat v úlohách, jakmile budou oba limity dostupné na jednom účtu.|Čeká|Nastavení se nepodařilo uložit
+sk|Automatické pokračovanie|Pokračovať v úlohách, keď budú oba limity dostupné na jednom účte.|Čaká|Nastavenie sa nepodarilo uložiť
+sl|Samodejno nadaljevanje|Nadaljuj opravila, ko sta obe kvoti na voljo v istem računu.|Na čakanju|Nastavitve ni bilo mogoče shraniti
+sr|Аутоматски наставак|Настави задатке чим су обе квоте доступне на истом налогу.|На чекању|Чување подешавања није успело
+hr|Automatski nastavak|Nastavi zadatke čim su obje kvote dostupne na istom računu.|Na čekanju|Spremanje postavke nije uspjelo
+bs|Automatski nastavak|Nastavi zadatke čim su obje kvote dostupne na istom računu.|Na čekanju|Čuvanje postavke nije uspjelo
+bg|Автоматично продължаване|Продължаване на задачите, когато и двата лимита са налични в един акаунт.|Изчакват|Настройката не бе запазена
+mk|Автоматско продолжување|Продолжи кога двете квоти се достапни на иста сметка.|Чекаат|Поставката не е зачувана
+sq|Vazhdim automatik|Vazhdo detyrat kur të dyja kuotat janë në dispozicion në një llogari.|Në pritje|Cilësimi nuk u ruajt
+hu|Feladatok automatikus folytatása|Folytatás, ha egy fiókban mindkét keret elérhető.|Várakozik|A beállítás mentése sikertelen
+ro|Reluare automată|Reia sarcinile când ambele cote sunt disponibile pe același cont.|În așteptare|Setarea nu a fost salvată
+el|Αυτόματη συνέχιση|Συνέχιση μόλις και τα δύο όρια είναι διαθέσιμα στον ίδιο λογαριασμό.|Σε αναμονή|Αποτυχία αποθήκευσης
+ca|Represa automàtica|Reprèn les tasques quan un compte tingui les dues quotes disponibles.|En espera|No s’ha pogut desar la configuració
+et|Ülesannete automaatne jätkamine|Jätka, kui mõlemad kvoodid on samal kontol saadaval.|Ootel|Seadet ei saanud salvestada
+lt|Automatinis užduočių tęsimas|Tęsti, kai abi kvotos pasiekiamos toje pačioje paskyroje.|Laukia|Nepavyko išsaugoti nuostatos
+lv|Automātiska atsākšana|Atsākt uzdevumus, kad abas kvotas pieejamas vienā kontā.|Gaida|Neizdevās saglabāt iestatījumu
+az|Tapşırıqları avtomatik davam etdir|Bir hesabda hər iki limit əlçatan olduqda davam et.|Gözləyir|Ayar saxlanmadı
+ka|დავალებების ავტომატურად გაგრძელება|გააგრძელე, როცა ორივე ლიმიტი ხელმისაწვდომია ერთ ანგარიშზე.|ელოდება|პარამეტრი ვერ შეინახა
+hy|Շարունակել ինքնաշխատ|Շարունակել առաջադրանքները, երբ երկու սահմանաչափերն էլ հասանելի են նույն հաշվում։|Սպասում են|Չհաջողվեց պահպանել կարգավորումը
+uz|Vazifalarni avtomatik davom ettirish|Bitta hisobda ikkala limit ham mavjud bo‘lganda davom eting.|Kutilmoqda|Sozlama saqlanmadi
+tg|Идомаи худкори вазифаҳо|Вақте ҳар ду маҳдудият дар як ҳисоб дастрасанд, идома диҳед.|Дар интизорӣ|Танзим сабт нашуд
+tk|Ýumuşlary awtomatik dowam et|Bir hasapda iki çäk hem elýeterli bolanda dowam et.|Garaşýar|Sazlama ýatda saklanmady
+mn|Даалгаврыг автоматаар үргэлжлүүлэх|Нэг бүртгэлд хоёр эрх хоёулаа боломжтой болмогц үргэлжлүүлнэ.|Хүлээж буй|Тохиргоог хадгалж чадсангүй
+id|Lanjutkan tugas otomatis|Lanjutkan saat kedua kuota tersedia di satu akun.|Menunggu|Gagal menyimpan pengaturan
+ms|Sambung tugas secara automatik|Sambung apabila kedua-dua kuota tersedia pada satu akaun.|Menunggu|Tetapan gagal disimpan
+vi|Tự động tiếp tục tác vụ|Tiếp tục khi cả hai hạn mức khả dụng trên cùng một tài khoản.|Đang chờ|Không thể lưu cài đặt
+th|ทำงานต่ออัตโนมัติ|ทำงานต่อเมื่อบัญชีเดียวกันมีโควตาทั้งสองแบบพร้อมใช้|กำลังรอ|บันทึกการตั้งค่าไม่ได้
+hi|काम अपने आप फिर शुरू करें|एक खाते में दोनों कोटे उपलब्ध होते ही काम जारी रखें।|प्रतीक्षारत|सेटिंग सेव नहीं हुई
+bn|স্বয়ংক্রিয়ভাবে কাজ আবার শুরু করুন|একই অ্যাকাউন্টে দুটি কোটা পাওয়া গেলেই কাজ চালিয়ে যান।|অপেক্ষায়|সেটিং সংরক্ষণ করা যায়নি
+ne|काम स्वतः जारी राख्नुहोस्|एउटै खातामा दुवै कोटा उपलब्ध हुँदा काम जारी राख्नुहोस्।|प्रतीक्षामा|सेटिङ सुरक्षित भएन
+pa|ਕੰਮ ਆਪਣੇ ਆਪ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ|ਇੱਕੋ ਖਾਤੇ ਵਿੱਚ ਦੋਵੇਂ ਕੋਟੇ ਮਿਲਣ ਤੇ ਕੰਮ ਜਾਰੀ ਰੱਖੋ।|ਉਡੀਕ ਵਿੱਚ|ਸੈਟਿੰਗ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਹੋਈ
+ur|کام خودکار طور پر جاری رکھیں|ایک ہی اکاؤنٹ میں دونوں کوٹے دستیاب ہوتے ہی کام جاری رکھیں۔|منتظر|ترتیب محفوظ نہیں ہوئی
+si|කාර්ය ස්වයංක්‍රීයව නැවත අරඹන්න|එකම ගිණුමක සීමා දෙකම ලැබුණු විට ඉදිරියට යන්න.|රැඳී සිටී|සැකසුම සුරැකිය නොහැක
+am|ስራዎችን በራስ ሰር ቀጥል|ሁለቱም ኮታዎች በአንድ መለያ ሲገኙ ቀጥል።|በመጠበቅ ላይ|ቅንብሩ አልተቀመጠም
+kab|Kemmel tawuri s wudem awurman|Kemmel ticki llan sin n tilisa deg yiwen n umiḍan.|Yettraǧu|Ur yezmir ara ad isekles aseɣwer
+km|បន្តកិច្ចការដោយស្វ័យប្រវត្តិ|បន្តនៅពេលកូតាទាំងពីរមានក្នុងគណនីតែមួយ។|កំពុងរង់ចាំ|មិនអាចរក្សាទុកការកំណត់
+lo|ສືບຕໍ່ວຽກອັດຕະໂນມັດ|ສືບຕໍ່ເມື່ອທັງສອງໂຄຕາມີຢູ່ໃນບັນຊີດຽວກັນ.|ລໍຖ້າ|ບັນທຶກບໍ່ໄດ້
+my|အလုပ်များ အလိုအလျောက် ဆက်လုပ်ရန်|အကောင့်တစ်ခုတွင် ကန့်သတ်ချက်နှစ်ခုစလုံး ရရှိပါက ဆက်လုပ်ရန်။|စောင့်နေသည်|ဆက်တင် မသိမ်းနိုင်ပါ
+dv|މަސައްކަތް އޮޓޯއިން ކުރިއަށް ގެންދޭ|އެއް އެކައުންޓެއްގައި ދެ ހައްދު ލިބުމުން ކުރިއަށް ގެންދޭ.|މަޑުކުރަނީ|ސޭވް ނުކުރެވުނު
+dz|ལཱ་རང་བཞིན་གྱིས་འཕྲོ་མཐུད།|རྩིས་ཁྲ་གཅིག་ནང་ཚད་གཉིས་ཆ་ར་ཐོབ་ད་འཕྲོ་མཐུད།|བསྒུག་ཡོད།|སྲུང་མ་ཚུགས།
+`
+    .trim()
+    .split("\n")
+    .map((line) => {
+      const [id, resume, resumeHint, waiting, saveFailed] = line.split("|")
+      if (!saveFailed) throw Error(id)
+      return [id, { resume, resumeHint, waiting, saveFailed }]
+    }),
+)
 const folder = new URL("./gui/locales/", import.meta.url)
 mkdirSync(folder, { recursive: true })
 const seen = new Set()
@@ -145,6 +221,8 @@ for (const line of messages.trim().split("\n")) {
   const catalog = Object.fromEntries(keys.map((k, i) => [k, values[i]]))
   if (!resetFailed[id]) throw Error(id)
   catalog.resetFailed = resetFailed[id]
+  if (!resumeMessages.has(id)) throw Error(id)
+  Object.assign(catalog, resumeMessages.get(id))
   writeFileSync(new URL(id + ".json", folder), JSON.stringify(catalog, null, 2) + "\n")
 }
 console.log(`${seen.size} locales`)

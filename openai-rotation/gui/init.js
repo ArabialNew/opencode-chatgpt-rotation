@@ -128,7 +128,11 @@ module.exports = plugin.defineWindow((ctx) => {
           if (prev != null) images.Release(prev)
         }
     }
-    const rowsChanged = accounts && JSON.stringify(state?.rows) !== JSON.stringify(next.rows)
+    const rowsChanged =
+      accounts &&
+      (state?.autoResume !== next.autoResume ||
+        state?.waiting !== next.waiting ||
+        JSON.stringify(state?.rows) !== JSON.stringify(next.rows))
     state = next
     if (countdown() || changed) invalidate()
     if (rowsChanged) accounts.refresh()

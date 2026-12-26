@@ -8,5 +8,9 @@
   "use": "Tilbakestill",
   "refresh": "Oppdater",
   "empty": "Ingen data",
-  "resetFailed": "Tilbakestilling ikke bekreftet. Sjekk ChatGPT."
+  "resetFailed": "Tilbakestilling ikke bekreftet. Sjekk ChatGPT.",
+  "resume": "Fortsett oppgaver automatisk",
+  "resumeHint": "Fortsett når begge kvotene er tilgjengelige på samme konto.",
+  "waiting": "Venter",
+  "saveFailed": "Kunne ikke lagre innstillingen"
 }

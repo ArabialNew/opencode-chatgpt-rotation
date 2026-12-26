@@ -8,5 +8,9 @@
   "use": "Restableix",
   "refresh": "Actualitza",
   "empty": "Sense dades",
-  "resetFailed": "Restabliment no confirmat. Comprova ChatGPT."
+  "resetFailed": "Restabliment no confirmat. Comprova ChatGPT.",
+  "resume": "Represa automàtica",
+  "resumeHint": "Reprèn les tasques quan un compte tingui les dues quotes disponibles.",
+  "waiting": "En espera",
+  "saveFailed": "No s’ha pogut desar la configuració"
 }

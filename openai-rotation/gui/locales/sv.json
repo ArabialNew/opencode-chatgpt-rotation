@@ -8,5 +8,9 @@
   "use": "Återställ",
   "refresh": "Uppdatera",
   "empty": "Inga data",
-  "resetFailed": "Återställningen är inte bekräftad. Kontrollera i ChatGPT."
+  "resetFailed": "Återställningen är inte bekräftad. Kontrollera i ChatGPT.",
+  "resume": "Återuppta uppgifter automatiskt",
+  "resumeHint": "Fortsätt när båda kvoterna är tillgängliga på samma konto.",
+  "waiting": "Väntar",
+  "saveFailed": "Kunde inte spara inställningen"
 }

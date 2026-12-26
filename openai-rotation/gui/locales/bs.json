@@ -8,5 +8,9 @@
   "use": "Resetuj limit",
   "refresh": "Osvježi",
   "empty": "Nema podataka",
-  "resetFailed": "Resetovanje nije potvrđeno. Provjerite ChatGPT."
+  "resetFailed": "Resetovanje nije potvrđeno. Provjerite ChatGPT.",
+  "resume": "Automatski nastavak",
+  "resumeHint": "Nastavi zadatke čim su obje kvote dostupne na istom računu.",
+  "waiting": "Na čekanju",
+  "saveFailed": "Čuvanje postavke nije uspjelo"
 }

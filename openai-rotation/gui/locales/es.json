@@ -8,5 +8,9 @@
   "use": "Restablecer",
   "refresh": "Actualizar",
   "empty": "Sin datos",
-  "resetFailed": "Restablecimiento sin confirmar. Comprueba ChatGPT."
+  "resetFailed": "Restablecimiento sin confirmar. Comprueba ChatGPT.",
+  "resume": "Reanudación automática",
+  "resumeHint": "Reanudar las tareas cuando una cuenta tenga ambas cuotas disponibles.",
+  "waiting": "En espera",
+  "saveFailed": "No se pudo guardar el ajuste"
 }

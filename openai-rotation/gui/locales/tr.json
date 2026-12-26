@@ -8,5 +8,9 @@
   "use": "Kotayı sıfırla",
   "refresh": "Yenile",
   "empty": "Veri yok",
-  "resetFailed": "Sıfırlama doğrulanamadı. ChatGPT’yi kontrol edin."
+  "resetFailed": "Sıfırlama doğrulanamadı. ChatGPT’yi kontrol edin.",
+  "resume": "Görevleri otomatik sürdür",
+  "resumeHint": "Bir hesapta iki kota da kullanılabilir olduğunda devam et.",
+  "waiting": "Bekleyen",
+  "saveFailed": "Ayar kaydedilemedi"
 }

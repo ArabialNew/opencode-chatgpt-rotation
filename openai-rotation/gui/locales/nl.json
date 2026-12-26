@@ -8,5 +8,9 @@
   "use": "Limiet resetten",
   "refresh": "Vernieuwen",
   "empty": "Geen gegevens",
-  "resetFailed": "Reset niet bevestigd. Controleer ChatGPT."
+  "resetFailed": "Reset niet bevestigd. Controleer ChatGPT.",
+  "resume": "Taken automatisch hervatten",
+  "resumeHint": "Hervat zodra beide quota op één account beschikbaar zijn.",
+  "waiting": "Wachtend",
+  "saveFailed": "Instelling opslaan mislukt"
 }

@@ -8,5 +8,9 @@
   "use": "Endurstilla",
   "refresh": "Uppfæra",
   "empty": "Engin gögn",
-  "resetFailed": "Endurstilling ekki staðfest. Athugaðu í ChatGPT."
+  "resetFailed": "Endurstilling ekki staðfest. Athugaðu í ChatGPT.",
+  "resume": "Halda sjálfkrafa áfram",
+  "resumeHint": "Haltu áfram þegar báðir kvótar eru tiltækir á sama reikningi.",
+  "waiting": "Í bið",
+  "saveFailed": "Ekki tókst að vista stillinguna"
 }

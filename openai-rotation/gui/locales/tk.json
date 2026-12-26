@@ -8,5 +8,9 @@
   "use": "Çägi nolla",
   "refresh": "Täzele",
   "empty": "Maglumat ýok",
-  "resetFailed": "Nol etmek tassyklanmady. ChatGPT-de barlaň."
+  "resetFailed": "Nol etmek tassyklanmady. ChatGPT-de barlaň.",
+  "resume": "Ýumuşlary awtomatik dowam et",
+  "resumeHint": "Bir hasapda iki çäk hem elýeterli bolanda dowam et.",
+  "waiting": "Garaşýar",
+  "saveFailed": "Sazlama ýatda saklanmady"
 }

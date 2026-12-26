@@ -8,5 +8,9 @@
   "use": "Limiti sıfırla",
   "refresh": "Yenilə",
   "empty": "Məlumat yoxdur",
-  "resetFailed": "Sıfırlama təsdiqlənmədi. ChatGPT-də yoxlayın."
+  "resetFailed": "Sıfırlama təsdiqlənmədi. ChatGPT-də yoxlayın.",
+  "resume": "Tapşırıqları avtomatik davam etdir",
+  "resumeHint": "Bir hesabda hər iki limit əlçatan olduqda davam et.",
+  "waiting": "Gözləyir",
+  "saveFailed": "Ayar saxlanmadı"
 }

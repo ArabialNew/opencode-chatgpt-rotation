@@ -9,6 +9,44 @@ module.exports = function accounts(ctx, snapshot, verify) {
   const process = ctx.GetService("Process")
   const id = "chatgpt-accounts"
   const t = (key) => i18n.T(key)
+  let saving = false
+  async function toggle(event) {
+    const checked = event.checked
+    if (saving || !server.IsLocal() || typeof checked !== "boolean") return
+    saving = true
+    refresh()
+    try {
+      const result = await server.RpcAsync(
+        "local-openai-rotation",
+        "autoResume",
+        { enabled: checked },
+        { server: "local" },
+      )
+      if (!result.ok || (result.json?.output ?? result.json)?.autoResume !== checked) throw Error()
+      await verify()
+    } catch {
+      ctx.GetService("Toast").Error(t("resume"), t("saveFailed"))
+    } finally {
+      saving = false
+      refresh()
+    }
+  }
+  function resumeCard() {
+    const state = snapshot()
+    const waiting = state?.waiting ?? 0
+    const title = waiting > 0 ? `${t("resume")} · ${t("waiting")}: ${i18n.Number(waiting)}` : t("resume")
+    return ui.settingsList({ w: "full" }, [
+      ui.settingsRow(
+        { id: "auto-resume", title, description: t("resumeHint") },
+        ui.switch({
+          checked: state?.autoResume === true,
+          disabled: saving || typeof state?.autoResume !== "boolean",
+          label: t("resume"),
+          onChange: toggle,
+        }),
+      ),
+    ])
+  }
   let page,
     pending = "",
     error = false,
@@ -193,6 +231,12 @@ module.exports = function accounts(ctx, snapshot, verify) {
       icon: "accounts",
       entries: [
         {
+          id: "auto-resume",
+          title: t("resume"),
+          description: t("resumeHint"),
+          keywords: `ChatGPT ${t("waiting")}`,
+        },
+        {
           id: "account-1",
           title: t("title"),
           description: t("remaining"),
@@ -212,10 +256,13 @@ module.exports = function accounts(ctx, snapshot, verify) {
       render(view) {
         reduced = !!view?.reducedMotion
         const rows = server.IsLocal() ? snapshot()?.rows : null
-        if (!rows?.length) return ui.text(t("empty"), { color: "text-weak", size: 13 })
+        if (!rows) return ui.text(t("empty"), { color: "text-weak", size: 13 })
         return ui.col({ w: "full", gap: 12 }, [
           error ? ui.text(t("empty"), { color: "text-weak", size: 13 }) : null,
-          ui.settingsList({ w: "full" }, rows.map(account)),
+          rows.length
+            ? ui.settingsList({ w: "full" }, rows.map(account))
+            : ui.text(t("empty"), { color: "text-weak", size: 13 }),
+          resumeCard(),
         ])
       },
     })

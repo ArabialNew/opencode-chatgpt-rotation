@@ -8,5 +8,9 @@
   "use": "Ripristina",
   "refresh": "Aggiorna",
   "empty": "Nessun dato",
-  "resetFailed": "Ripristino non confermato. Controlla in ChatGPT."
+  "resetFailed": "Ripristino non confermato. Controlla in ChatGPT.",
+  "resume": "Ripresa automatica",
+  "resumeHint": "Riprendi le attività quando entrambi i limiti sono disponibili su un account.",
+  "waiting": "In attesa",
+  "saveFailed": "Impossibile salvare"
 }

@@ -8,5 +8,9 @@
   "use": "Réinitialiser",
   "refresh": "Actualiser",
   "empty": "Aucune donnée",
-  "resetFailed": "Réinitialisation non confirmée. Vérifiez dans ChatGPT."
+  "resetFailed": "Réinitialisation non confirmée. Vérifiez dans ChatGPT.",
+  "resume": "Reprise automatique",
+  "resumeHint": "Reprendre les tâches dès qu’un compte dispose des deux quotas.",
+  "waiting": "En attente",
+  "saveFailed": "Échec de l’enregistrement"
 }

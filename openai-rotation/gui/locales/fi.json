@@ -8,5 +8,9 @@
   "use": "Nollaa",
   "refresh": "Päivitä",
   "empty": "Ei tietoja",
-  "resetFailed": "Nollausta ei vahvistettu. Tarkista ChatGPT:stä."
+  "resetFailed": "Nollausta ei vahvistettu. Tarkista ChatGPT:stä.",
+  "resume": "Jatka tehtäviä automaattisesti",
+  "resumeHint": "Jatka, kun molemmat kiintiöt ovat käytettävissä samalla tilillä.",
+  "waiting": "Odottaa",
+  "saveFailed": "Asetusta ei voitu tallentaa"
 }

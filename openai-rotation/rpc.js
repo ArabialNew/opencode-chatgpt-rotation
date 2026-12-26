@@ -2,6 +2,20 @@ export const id = "local-openai-rotation"
 export const rpc = {
   id,
   methods: {
+    autoResume: {
+      input: {
+        type: "object",
+        properties: { enabled: { type: "boolean" } },
+        required: ["enabled"],
+        additionalProperties: false,
+      },
+      output: {
+        type: "object",
+        properties: { autoResume: { type: "boolean" }, waiting: { type: "integer" } },
+        required: ["autoResume", "waiting"],
+        additionalProperties: false,
+      },
+    },
     manage: {
       input: {
         type: "object",
@@ -31,6 +45,8 @@ export const rpc = {
           rows: { type: "array", items: { type: "object" } },
           primary: { type: ["number", "null"] },
           secondary: { type: ["number", "null"] },
+          autoResume: { type: "boolean" },
+          waiting: { type: "integer" },
         },
         required: ["rows", "primary", "secondary"],
         additionalProperties: false,

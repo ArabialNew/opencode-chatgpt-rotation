@@ -8,5 +8,9 @@
   "use": "Redefinir",
   "refresh": "Atualizar",
   "empty": "Sem dados",
-  "resetFailed": "Redefinição não confirmada. Confira no ChatGPT."
+  "resetFailed": "Redefinição não confirmada. Confira no ChatGPT.",
+  "resume": "Retomar tarefas automaticamente",
+  "resumeHint": "Retomar quando uma conta tiver saldo nas duas cotas.",
+  "waiting": "Aguardando",
+  "saveFailed": "Não foi possível salvar a configuração"
 }
