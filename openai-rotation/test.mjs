@@ -1026,7 +1026,7 @@ test("settings page localizes every installed catalog, follows language and uses
   assert.equal(page.render().name, "text")
 })
 
-async function pausedSessions(t) {
+async function pausedSessions(t, enabled = true) {
   const root = await mkdtemp(join(tmpdir(), "quota-resume-"))
   const original = process.env.LOCALAPPDATA
   process.env.LOCALAPPDATA = root
@@ -1037,7 +1037,7 @@ async function pausedSessions(t) {
   const folder = join(root, "OpenCodeUsage", "data")
   const accounts = ["a", "b"].map((id) => ({ id, type: "credential", method: "oauth" }))
   const model = { providerID: "openai", id: "demo", variant: "high" }
-  const storage = new Map([["auto-resume-on-quota", true]])
+  const storage = new Map([["auto-resume-on-quota", enabled]])
   let active = accounts[0],
     methods,
     close
@@ -1047,7 +1047,7 @@ async function pausedSessions(t) {
     else process.env.LOCALAPPDATA = original
     await rm(root, { force: true, recursive: true, maxRetries: 3 })
   })
-  close = await plugin.setup({
+  const context = {
     storage: { get: async (k) => storage.get(k), set: async (k, v) => storage.set(k, v) },
     rpc: {
       register: async (_, handlers) => {
@@ -1067,7 +1067,21 @@ async function pausedSessions(t) {
         active = accounts.find((a) => a.id === credentialID)
       },
     },
-  })
+  }
+  close = await plugin.setup(context)
+  async function settings() {
+    let remote
+    const dispose = await plugin.setup({
+      ...context,
+      session: { hook: () => {} },
+      rpc: { register: async (_, handlers) => {
+        remote = handlers
+        return { events: { emit: async () => {} } }
+      } },
+    })
+    t.after(dispose)
+    return remote
+  }
   const refs = (await methods.limits({})).rows.map((r) => r.ref)
   async function sample(n, primary, secondary, at = Date.now()) {
     const name = `Demo ${n}`
@@ -1100,8 +1114,35 @@ async function pausedSessions(t) {
     await wait(1)
     return { result }
   }
-  return { methods, hooks, sample, request, retry, wait, exhaust, switches, runs, accounts }
+  return { methods, hooks, sample, request, retry, wait, exhaust, switches, runs, accounts, settings, context }
 }
+
+test("a running project sees Desktop toggles and sharing quota errors", { timeout: 5000 }, async (t) => {
+  const s = await pausedSessions(t, false)
+  s.accounts.pop()
+  await s.request("night")
+  const desktop = await s.settings()
+  await desktop.autoResume({ enabled: true })
+  const result = s.retry("night", 2, 200, "subscription_sharing_usage_limit_exceeded")
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  assert.equal((await s.methods.limits({})).waiting, 1)
+  assert.equal((await desktop.limits({})).waiting, 1)
+  await desktop.autoResume({ enabled: false })
+  assert.equal((await result).retry, false)
+})
+
+test("temporary session lookup failure keeps the original retry alive", { timeout: 5000 }, async (t) => {
+  const s = await pausedSessions(t)
+  const get = s.context.session.get
+  let failures = 0
+  s.context.session.get = async () => { failures++; throw Error("offline") }
+  const { result } = await s.exhaust()
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  assert.ok(failures > 0)
+  s.context.session.get = get
+  await s.sample(0, 100, 100)
+  assert.deepEqual(await result, { retry: true, delay: 0 })
+})
 
 test(
   "quota recovery wakes all waiting sessions exactly once on a fractional balance",

@@ -44,7 +44,8 @@ export default {
       queue = await registerRotation(context, {
         ...accountDirectory(context),
         usage,
-        enabled: true,
+        enabled: false,
+        readEnabled: async () => (await ctx.storage.get("mock-resume")) === true,
         events: { emit: async () => {} },
         notify: async () => {},
         snapshot: async () => ({
@@ -67,10 +68,11 @@ export default {
             setTimeout(() => {
               recovered = true
               queue.check()
-            }, 500)
+            }, mode === "resume" ? 3500 : 500)
           },
         },
       })
+      await ctx.storage.set("mock-resume", true)
       setTimeout(() => queue.close(), 15000).unref()
     } else await rotation.setup(context)
     await ctx.tool.hook("execute.after", (e) => console.error("PROBE tool", ++calls, e.tool, e.status))
@@ -148,6 +150,10 @@ export default {
         type: "error",
         code: "usage_limit_reached",
         message: "ChatGPT usage limit reached. Check ChatGPT Settings → Usage for details.",
+      }
+      if (mode === "resume") {
+        quota.code = "subscription_sharing_usage_limit_exceeded"
+        quota.message = "The ChatGPT user has reached their Subscription Sharing usage limit."
       }
       const events = tool
         ? [

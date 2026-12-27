@@ -1,5 +1,6 @@
-export function autoResume({ session, enabled, snapshot, refresh, changed, attempt }) {
+export function autoResume({ session, enabled, readEnabled, snapshot, refresh, changed, attempt }) {
   const waiting = new Map()
+  let revision = 0
   let closed = false,
     running = false,
     again = false,
@@ -63,7 +64,10 @@ export function autoResume({ session, enabled, snapshot, refresh, changed, attem
       )
     })
     if (!eligible.length) return
-    const stillRunning = async () => current() && (await execution(event.sessionID)) === busy && current()
+    const stillRunning = async () => {
+      await sync()
+      return current() && (await execution(event.sessionID)) === busy && current()
+    }
     if (await attempt(event, entry, eligible, stillRunning)) finish(job)
   }
 
@@ -76,6 +80,8 @@ export function autoResume({ session, enabled, snapshot, refresh, changed, attem
     running = true
     clearTimeout(timer)
     try {
+      await sync()
+      if (closed || !waiting.size) return
       const jobs = [...waiting.values()]
       const { rows } = await snapshot()
       if (closed || !waiting.size) return
@@ -91,7 +97,9 @@ export function autoResume({ session, enabled, snapshot, refresh, changed, attem
         }
       }
       for (const job of jobs) {
-        if (job.current()) await inspect(job, rows).catch(() => finish(job))
+        if (job.current()) await inspect(job, rows).catch(() => {
+          nextCheck = Math.min(nextCheck, Date.now() + 5000)
+        })
         else finish(job)
       }
     } catch {
@@ -107,12 +115,21 @@ export function autoResume({ session, enabled, snapshot, refresh, changed, attem
   }
 
   function configure(value) {
+    revision++
     enabled = value
     if (!enabled) for (const job of waiting.values()) finish(job)
     return status()
   }
 
+  async function sync() {
+    if (!readEnabled || closed) return
+    const before = revision
+    const value = await readEnabled()
+    if (before === revision && value !== enabled) configure(value)
+  }
+
   return {
+    sync,
     status,
     check,
     park,

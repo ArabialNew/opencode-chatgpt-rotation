@@ -137,6 +137,9 @@ sealed partial class UsageWindow : Form
             watcher.EnableRaisingEvents = true;
             if (background && resetListener == null) BeginInvoke((Action)ListenForResets);
         };
-        Disposed += (_, _) => { watcher.Dispose(); resetListener?.Cancel(); };
+        var refresh = new System.Windows.Forms.Timer { Interval = 30000 };
+        refresh.Tick += (_, _) => RefreshIdle();
+        if (background) refresh.Start();
+        Disposed += (_, _) => { refresh.Dispose(); watcher.Dispose(); resetListener?.Cancel(); };
     }
 }

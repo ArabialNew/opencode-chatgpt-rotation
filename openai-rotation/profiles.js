@@ -36,7 +36,7 @@ export async function connectUsage(folder, notify, profileKey = profileLookup(fo
   await mkdir(folder, { recursive: true })
   let debounce
   const watcher = watch(folder, { persistent: false }, (_, file) => {
-    if (!/^[a-f0-9]{32}\.(json|confirmed)$/.test(file ?? "")) return
+    if (file !== "all.preference" && !/^[a-f0-9]{32}\.(json|confirmed)$/.test(file ?? "")) return
     clearTimeout(debounce)
     debounce = setTimeout(
       () =>

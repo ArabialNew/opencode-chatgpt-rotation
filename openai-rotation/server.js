@@ -3,6 +3,8 @@ import { usageFolder, connectUsage, profileLookup } from "./profiles.js"
 import { accountDirectory, oauth } from "./accounts.js"
 import { registerRotation } from "./rotation.js"
 import { id, rpc } from "./rpc.js"
+const instances = (globalThis[Symbol.for(`${id}.queues`)] ??= new Map())
+
 export default {
   id,
   async setup(ctx) {
@@ -18,7 +20,14 @@ export default {
     let phase = "waiting"
     let bridge, resume
     const preference = "auto-resume-on-quota"
-    const enabled = ctx.storage ? (await ctx.storage.get(preference).catch(() => false)) === true : false
+    const readEnabled = async () => (await ctx.storage?.get(preference)) === true
+    const enabled = await readEnabled().catch(() => false)
+    const queues = () => [...instances].filter(([, path]) => path === folder).map(([queue]) => queue)
+    function status() {
+      const current = resume?.status() ?? { autoResume: enabled, waiting: 0 }
+      if (folder) current.waiting = queues().reduce((sum, queue) => sum + queue.status().waiting, 0)
+      return current
+    }
     let snapshots = Promise.resolve()
     function snapshot() {
       const result = snapshots.then(async () => {
@@ -37,16 +46,19 @@ export default {
         return { phase }
       },
       async limits(input = {}) {
+        await resume?.sync()
         const data = await snapshot()
         if (input.verify) bridge?.request()
-        return { ...data, ...(resume?.status() ?? { autoResume: enabled, waiting: 0 }) }
+        return { ...data, ...status() }
       },
       async autoResume({ enabled }) {
         if (!resume || typeof enabled !== "boolean" || !ctx.storage) throw Error("Settings unavailable")
         await ctx.storage.set(preference, enabled)
-        const status = resume.configure(enabled)
+        resume.configure(enabled)
+        if (folder) for (const queue of queues()) if (queue !== resume) queue.configure(enabled)
+        await bridge?.request(null, "preference")
         await events.emit("changed", {}).catch(() => {})
-        return status
+        return status()
       },
       async manage({ ref, action }) {
         if (!folder || !bridge) return { ok: false }
@@ -82,8 +94,10 @@ export default {
         await events.emit("notice", { message, stop })
       } catch {}
     }
-    resume = await registerRotation(ctx, { list, active, usage, bridge, notify, events, snapshot, enabled })
+    resume = await registerRotation(ctx, { list, active, usage, bridge, notify, events, snapshot, enabled, readEnabled })
+    if (folder) instances.set(resume, folder)
     return () => {
+      instances.delete(resume)
       resume.close()
       bridge?.close()
     }

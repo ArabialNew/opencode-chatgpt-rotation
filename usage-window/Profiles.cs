@@ -5,6 +5,16 @@ using Microsoft.Web.WebView2.Core;
 
 sealed partial class UsageWindow
 {
+    void RefreshIdle()
+    {
+        var now = DateTime.UtcNow;
+        foreach (var p in pages.Values)
+        {
+            var age = now - p.lastFetch;
+            if (age >= TimeSpan.FromMinutes(8) || (p.shown == null && age >= TimeSpan.FromMinutes(1)))
+                Request(p, false);
+        }
+    }
     void Changed(string? file)
     {
         if (IsDisposed || file == null) return;

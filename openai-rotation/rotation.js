@@ -6,7 +6,7 @@ const key = (e) => JSON.stringify([e.sessionID, e.agent, e.model.id, e.model.var
 
 export async function registerRotation(
   ctx,
-  { list, active, usage, bridge, notify, events, snapshot, enabled },
+  { list, active, usage, bridge, notify, events, snapshot, enabled, readEnabled },
 ) {
   const pending = new Map()
   const cooldown = new Map()
@@ -18,6 +18,7 @@ export async function registerRotation(
   }
   const resume = autoResume({
     enabled,
+    readEnabled,
     snapshot,
     session: ctx.session,
     changed: () => events.emit("changed", {}).catch(() => {}),
@@ -189,6 +190,7 @@ export async function registerRotation(
       await ctx.credential.activate({ credentialID: entry.origin })
     }
     let exhausted = failure.quota
+    if (failure.quota || failure.checkBalance) await resume.sync()
     if (resume.status().autoResume && failure.checkBalance) {
       const { rows } = await snapshot()
       exhausted = rows.some(

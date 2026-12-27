@@ -89,6 +89,14 @@ sealed partial class UsageWindow
         Sync();
         await Until(() => pages.Count == 4 && pages.Values.All(p => File.Exists(p.file)), "four legacy logins");
         Expect(!Visible, "four confirmed profiles start hidden");
+        var idle = pages[Demo(1).key];
+        var recent = pages[Demo(2).key];
+        var generation = idle.generation;
+        var other = recent.generation;
+        idle.lastFetch = DateTime.UtcNow.AddHours(-8);
+        RefreshIdle();
+        await Until(() => idle.generation > generation && idle.shown != null, "unattended reload");
+        Expect(!Visible && recent.generation == other, "hidden refresh after eight hours skips fresh profiles");
         Publish(5);
         await Until(() => pages.Count == 5 && Visible, "show on new profile");
         var fifth = pages[Demo(5).key];
