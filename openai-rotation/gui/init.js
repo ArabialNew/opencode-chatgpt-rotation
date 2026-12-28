@@ -83,7 +83,6 @@ module.exports = plugin.defineWindow((ctx) => {
   }
   let resetTimer, expiryTimer
   const resets = { primary: "", secondary: "" }
-  const coverage = { primary: "", secondary: "" }
   function countdown() {
     resetTimer?.cancel()
     resetTimer = undefined
@@ -118,10 +117,6 @@ module.exports = plugin.defineWindow((ctx) => {
   function redraw(next) {
     let changed = !slot || !state || next.rows.length !== state.rows.length
     for (const key of ["primary", "secondary"]) {
-      const count = next.rows.filter((row) => Number.isFinite(row[key])).length
-      const suffix = count && count < next.rows.length ? ` · ${count}/${next.rows.length}` : ""
-      if (coverage[key] !== suffix) changed = true
-      coverage[key] = suffix
       if (state && next[key] === state[key]) continue
       changed = true
       for (const dark of [true, false])
@@ -218,7 +213,7 @@ module.exports = plugin.defineWindow((ctx) => {
       )
     }
     function target(key, top, h) {
-      const title = description(key === "primary", state?.[key]) + coverage[key]
+      const title = description(key === "primary", state?.[key])
       return ui.box(
         {
           key: `hit-${key}`,
