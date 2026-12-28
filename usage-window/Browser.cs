@@ -33,7 +33,6 @@ sealed partial class UsageWindow
             configureBrowser?.Invoke(core);
             core.Settings.IsPasswordAutosaveEnabled = false;
             core.Settings.IsGeneralAutofillEnabled = false;
-            core.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
             core.Settings.IsWebMessageEnabled = true;
             core.WebMessageReceived += (_, e) =>
             {
@@ -47,6 +46,7 @@ sealed partial class UsageWindow
             {
                 if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out var next) || next.Scheme != "https") { e.Cancel = true; return; }
                 p.generation++;
+                core.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Normal;
                 p.loaded = false;
                 p.confirm.Enabled = false;
                 p.shown = null;
@@ -186,6 +186,8 @@ sealed partial class UsageWindow
             File.WriteAllText(p.file + ".tmp", json);
             File.Move(p.file + ".tmp", p.file, true);
             p.shown = data;
+            if (!Visible || tabs.SelectedTab != p.tab)
+                p.web.CoreWebView2.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
             p.info.Text = $"{summary}    Обновлено в {DateTime.Now:HH:mm:ss}";
             if (p.refreshAfterRead)
             {

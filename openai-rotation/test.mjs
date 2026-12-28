@@ -948,10 +948,17 @@ test("settings page localizes every installed catalog, follows language and uses
     },
   }
   const module = {}
+  let refreshDelay
   vm.runInNewContext(readFileSync(new URL("./gui/accounts.js", import.meta.url), "utf8"), {
     module,
     require: () => ui,
-    task: { spawn: (f) => f(), delay: () => ({ cancel() {} }) },
+    task: {
+      spawn: (f) => f(),
+      delay: (s) => {
+        refreshDelay = s
+        return { cancel() {} }
+      },
+    },
   })
   const rows = Array.from({ length: 6 }, (_, i) => ({
     number: i + 1,
@@ -1008,6 +1015,14 @@ test("settings page localizes every installed catalog, follows language and uses
   assert.equal(controls(3)[2].name, "iconButton")
   route({ kind: "settings", settingsPage: page.id })
   assert.equal(verified, 3)
+  await page.renderActions().props.onPress()
+  assert.equal(page.renderActions().props.loading, true)
+  assert.ok(refreshDelay >= 30)
+  now += 17000
+  for (const row of rows.slice(1)) row.at = now
+  rows[0].confirmed = false
+  panel.refresh()
+  assert.equal(page.renderActions().props.loading, false)
   const card = () => page.render().children[2].children[0]
   assert.equal(card().children.name, "switch")
   assert.equal(card().children.props.checked, false)

@@ -1,6 +1,6 @@
 id = "local-openai-rotation"
 name = "Ротация OpenAI"
-version = "1.5.2"
+version = "1.5.3"
 app = "app.js"
 contract = "1.23"
 capabilities = ["server-rpc", "process"]

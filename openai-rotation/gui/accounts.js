@@ -150,7 +150,7 @@ module.exports = function accounts(ctx, snapshot, verify) {
       if (!res.ok || !(res.json?.output ?? res.json)?.ok) throw Error()
       if (action === "refresh") {
         if (pending === "refresh")
-          timeout = task.delay(15, () => {
+          timeout = task.delay(45, () => {
             pending = ""
             timeout = undefined
             error = true
