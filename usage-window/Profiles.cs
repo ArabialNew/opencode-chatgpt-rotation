@@ -11,7 +11,7 @@ sealed partial class UsageWindow
         foreach (var p in pages.Values)
         {
             var age = now - p.lastFetch;
-            if (age >= TimeSpan.FromMinutes(8) || (p.shown == null && age >= TimeSpan.FromMinutes(1)))
+            if (age >= TimeSpan.FromMinutes(8) || (p.shown == null && age >= TimeSpan.FromSeconds(30)))
                 Request(p, false);
         }
     }
@@ -49,9 +49,16 @@ sealed partial class UsageWindow
                 if (other != page && now - other.lastFetch > TimeSpan.FromMinutes(8)) Request(other, false);
         }
     }
+    void StartSelected()
+    {
+        if (IsDisposed || Disposing) return;
+        var page = pages.Values.FirstOrDefault(p => p.tab == tabs.SelectedTab);
+        if (page != null) _ = Start(page);
+    }
     void ShowPage(Page? page)
     {
         if (page != null) tabs.SelectedTab = page.tab;
+        StartSelected();
         if (!ShowInTaskbar) ShowInTaskbar = true;
         if (!Visible) Show();
         if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
@@ -62,15 +69,20 @@ sealed partial class UsageWindow
         if (!p.ready || !p.confirmed || p.tab.IsDisposed || !IsUsage(p) || p.pending != null || p.resetting) return;
         if (Visible && tabs.SelectedTab == p.tab) return;
         var age = DateTime.UtcNow - p.lastFetch;
-        if (!spent && age.TotalSeconds < 25) return;
+        if (!spent && age.TotalSeconds < 15) return;
         using var pending = new CancellationTokenSource();
         p.pending = pending;
         try
         {
-            var delay = spent ? Math.Max(0, 5 - age.TotalSeconds) : 0;
+            var delay = spent ? Math.Max(0, 2 - age.TotalSeconds) : 0;
             if (delay > 0) await Task.Delay(TimeSpan.FromSeconds(delay), pending.Token);
             if (p.tab.IsDisposed || !p.confirmed || !IsUsage(p) || p.resetting || (Visible && tabs.SelectedTab == p.tab)) return;
-            if (!p.loaded && (DateTime.UtcNow - p.lastFetch).TotalSeconds < 20) return;
+            if (p.shown == null && (DateTime.UtcNow - p.lastFetch).TotalSeconds < 15)
+            {
+                p.refreshAfterRead = true;
+                return;
+            }
+            p.refreshAfterRead = false;
             p.lastFetch = DateTime.UtcNow;
             p.web.Reload();
         }
@@ -125,14 +137,16 @@ sealed partial class UsageWindow
                 if (!p.confirmed) added ??= p;
                 pages.Add(account.key, p);
                 tabs.TabPages.Add(p.tab);
-                _ = Start(p);
+                if (p.confirmed) _ = Start(p);
             }
             p.profile = account;
             p.tab.Text = p.Caption;
         }
         UpdateMessage();
-        if (added != null && (background || Visible)) ShowPage(added);
+        if (added != null && initialized && (background || Visible)) ShowPage(added);
         else if (added != null) tabs.SelectedTab = added.tab;
+        if (Visible) StartSelected();
+        initialized = true;
     }
     void UpdateMessage()
     {

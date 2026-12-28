@@ -37,14 +37,11 @@ export async function connectUsage(folder, notify, profileKey = profileLookup(fo
   let debounce
   const watcher = watch(folder, { persistent: false }, (_, file) => {
     if (file !== "all.preference" && !/^[a-f0-9]{32}\.(json|confirmed)$/.test(file ?? "")) return
-    clearTimeout(debounce)
-    debounce = setTimeout(
-      () =>
-        Promise.resolve()
-          .then(notify)
-          .catch(() => {}),
-      25,
-    )
+    if (debounce) return
+    debounce = setTimeout(() => {
+      debounce = undefined
+      Promise.resolve().then(notify).catch(() => {})
+    }, 8)
   })
   watcher.on("error", () => watcher.close())
   return {
@@ -91,13 +88,13 @@ export async function readUsage(folder, key, expected) {
     const path = join(folder, key)
     const [marker, data] = await Promise.all([
       readFile(path + ".confirmed", "utf8"),
-      readFile(path + ".json", "utf8").then(JSON.parse),
+      readFile(path + ".json", "utf8").then(JSON.parse).catch(() => null),
     ])
     const name = marker === "1" ? expected : JSON.parse(marker)
     if (typeof name !== "string" || !name.trim() || (expected && name !== expected)) return null
-    if (data.name !== name && !(marker === "1" && data.name == null)) return null
+    if (!data || (data.name !== name && !(marker === "1" && data.name == null))) return { name }
     const now = Date.now()
-    if (!Number.isFinite(data.at) || data.at > now || now - data.at > 10 * 60000) return null
+    if (!Number.isFinite(data.at) || data.at > now || now - data.at > 10 * 60000) return { name }
     return {
       primary: percent(data.primary),
       secondary: percent(data.secondary),

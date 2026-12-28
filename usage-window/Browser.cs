@@ -7,6 +7,8 @@ sealed partial class UsageWindow
     static bool IsUsage(Page p) => p.web.Source is Uri u && u.Scheme == "https" && u.Host == "chatgpt.com" && u.IsDefaultPort && u.AbsolutePath == "/settings/usage";
     async Task Start(Page p)
     {
+        if (p.started || p.tab.IsDisposed) return;
+        p.started = true;
         var bar = new Panel { Dock = DockStyle.Top, Height = 50, Padding = new Padding(10, 6, 6, 6) };
         var site = new Label { Dock = DockStyle.Top, Height = 28, Padding = new Padding(10, 0, 0, 0), TextAlign = ContentAlignment.MiddleLeft, BackColor = SystemColors.ControlLight };
         bar.Controls.AddRange([p.info, p.confirm, p.refresh]);
@@ -124,7 +126,7 @@ sealed partial class UsageWindow
         }
         catch (IOException) { p.info.Text = "Не удалось сохранить привязку. Повторите попытку."; }
     }
-    static async Task Read(Page p)
+    async Task Read(Page p)
     {
         if (!p.ready || p.tab.IsDisposed) return;
         if (p.busy) { p.readAgain = true; return; }
@@ -185,6 +187,11 @@ sealed partial class UsageWindow
             File.Move(p.file + ".tmp", p.file, true);
             p.shown = data;
             p.info.Text = $"{summary}    Обновлено в {DateTime.Now:HH:mm:ss}";
+            if (p.refreshAfterRead)
+            {
+                p.refreshAfterRead = false;
+                Request(p, true);
+            }
         }
         catch (Exception e) { if (!p.tab.IsDisposed) { p.info.Text = "Ошибка обновления: " + e.GetType().Name; p.Status("read " + e.GetType().Name); } }
         finally

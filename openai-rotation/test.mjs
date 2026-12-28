@@ -376,7 +376,7 @@ test("Desktop app module starts one hidden helper per launch and cancels pending
     assert.equal(starts.length, launch)
   }
 })
-test("usage readings update, incomplete coverage is not a percentage", async () => {
+test("the first fresh reading fills the ring without counting missing profiles as zero", async () => {
   const m = meter()
   const accounts = ["a", "b", "c", "d"].map((id) => ({ id }))
   const nums = new Map(accounts.map((c, i) => [c.id, i + 1]))
@@ -388,7 +388,8 @@ test("usage readings update, incomplete coverage is not a percentage", async () 
     "x-codex-secondary-window-minutes": "10080",
   })
   for (const a of accounts.slice(0, 3)) await m.observe(a.id, headers)
-  assert.equal((await snap()).primary, null)
+  assert.equal((await snap()).primary, 60)
+  assert.equal((await snap()).rows[3].primary, null)
   await m.observe("d", headers)
   assert.equal((await snap()).primary, 60)
   assert.equal((await snap()).secondary, 80)
@@ -432,12 +433,13 @@ test("independent windows from Russian Usage, stale rows and profile removal", a
     const file = join(dir, profiles[3].key + ".json")
     await writeFile(file, JSON.stringify({ name: "Demo 3", primary: 100, secondary: null, at: Date.now() }))
     assert.equal((await snapshot()).primary, 86)
-    assert.equal((await snapshot()).secondary, null)
+    assert.equal((await snapshot()).secondary, 124 / 3)
     await writeFile(
       file,
       JSON.stringify({ name: "Demo 3", primary: 100, secondary: 100, at: Date.now() - 700000 }),
     )
-    assert.equal((await snapshot()).primary, null)
+    assert.equal((await snapshot()).primary, 244 / 3)
+    assert.equal((await snapshot()).rows[3].primary, null)
     users.pop()
     assert.equal((await snapshot()).secondary, 124 / 3)
   } finally {
@@ -642,12 +644,15 @@ test("4 → 5 → 4: unconfirmed, mismatched and removed data excluded; changing
   }
   assert.equal((await snap()).primary, 50)
   accounts.push({ id: "demo5", label: "OpenAI 5" })
-  assert.equal((await snap()).primary, null)
+  assert.equal((await snap()).primary, 50)
+  assert.equal((await snap()).rows[4].confirmed, false)
   const fifth = (await profiles())[4]
   await write(fifth, ".json", { name: "Demo 5", at: Date.now(), primary: 100, secondary: 0 })
-  assert.equal((await snap()).secondary, null)
+  assert.equal((await snap()).secondary, 20)
+  assert.equal((await snap()).rows[4].secondary, null)
   await write(fifth, ".confirmed", "Wrong")
-  assert.equal((await snap()).primary, null)
+  assert.equal((await snap()).primary, 50)
+  assert.equal((await snap()).rows[4].primary, null)
   await write(fifth, ".confirmed", "Demo 5")
   accounts[4].label = "Changed"
   const five = await snap()
@@ -821,11 +826,14 @@ test("Desktop credential events drive the actual server RPC, profile file and ri
     )
   }
   await waitFor(async () => (await profiles()).length === 4)
-  for (const p of await profiles()) await sample(p, 40, 60)
-  await waitFor(() => title().includes("осталось 40%"))
+  const first = await profiles()
+  await sample(first[0], 40, null)
+  await waitFor(() => title().match(/осталось 40% · 1\/4.*Недельный лимит - нет данных/))
+  for (const p of first) await sample(p, 40, 60)
+  await waitFor(() => title().includes("осталось 60%") && !title().includes("/4"))
   accounts.push({ ...accounts[0], id: "mock5", label: "OpenAI 5" })
   send("credential.updated")
-  await waitFor(async () => (await profiles()).length === 5 && title().includes("5 часов - нет данных"))
+  await waitFor(async () => (await profiles()).length === 5 && title().includes("осталось 40% · 4/5"))
   const fifth = (await profiles())[4]
   await sample(fifth, 90, 10)
   await waitFor(() => title().match(/осталось 50%.*осталось 50%/))

@@ -81,8 +81,9 @@ module.exports = plugin.defineWindow((ctx) => {
       } catch {}
     })
   }
-  let resetTimer
+  let resetTimer, expiryTimer
   const resets = { primary: "", secondary: "" }
+  const coverage = { primary: "", secondary: "" }
   function countdown() {
     resetTimer?.cancel()
     resetTimer = undefined
@@ -117,6 +118,10 @@ module.exports = plugin.defineWindow((ctx) => {
   function redraw(next) {
     let changed = !slot || !state || next.rows.length !== state.rows.length
     for (const key of ["primary", "secondary"]) {
+      const count = next.rows.filter((row) => Number.isFinite(row[key])).length
+      const suffix = count && count < next.rows.length ? ` · ${count}/${next.rows.length}` : ""
+      if (coverage[key] !== suffix) changed = true
+      coverage[key] = suffix
       if (state && next[key] === state[key]) continue
       changed = true
       for (const dark of [true, false])
@@ -134,6 +139,14 @@ module.exports = plugin.defineWindow((ctx) => {
         state?.waiting !== next.waiting ||
         JSON.stringify(state?.rows) !== JSON.stringify(next.rows))
     state = next
+    expiryTimer?.cancel()
+    const expires = next.rows.reduce((at, row) =>
+      Number.isFinite(row.at) && (Number.isFinite(row.primary) || Number.isFinite(row.secondary))
+        ? Math.min(at, row.at + 600000)
+        : at, Infinity)
+    expiryTimer = Number.isFinite(expires)
+      ? task.delay(Math.max(1, (expires - system.Now() + 100) / 1000), () => task.spawn(refresh))
+      : undefined
     if (countdown() || changed) invalidate()
     if (rowsChanged) accounts.refresh()
   }
@@ -205,7 +218,7 @@ module.exports = plugin.defineWindow((ctx) => {
       )
     }
     function target(key, top, h) {
-      const title = description(key === "primary", state?.[key])
+      const title = description(key === "primary", state?.[key]) + coverage[key]
       return ui.box(
         {
           key: `hit-${key}`,
@@ -300,5 +313,11 @@ module.exports = plugin.defineWindow((ctx) => {
     }
   }
   task.spawn(refresh)
+  for (const delay of [0.5, 2, 5, 10, 20]) {
+    task.delay(delay, () => {
+      if (state && (!state.rows.length || state.rows.some((row) => row.primary == null || row.secondary == null)))
+        task.spawn(refresh)
+    })
+  }
   task.delay(3, report)
 })

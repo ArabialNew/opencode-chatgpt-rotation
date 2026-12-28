@@ -61,7 +61,8 @@ export function meter(storage, folder = null, profileKey = profileLookup(folder)
         accounts.map(async (c) => {
           const key = profileKey(c.id)
           const name = names[key] ?? null
-          const [info, web] = await Promise.all([load(c.id), readUsage(folder, key, name)])
+          const [info, profile] = await Promise.all([load(c.id), readUsage(folder, key, name)])
+          const web = profile?.at ? profile : null
           const now = Date.now()
           const value = (k) => {
             if (folder && !web) return null
@@ -91,7 +92,8 @@ export function meter(storage, folder = null, profileKey = profileLookup(folder)
           return {
             number: numbers.get(c.id),
             ref: key,
-            name: web?.name ?? name,
+            name: profile?.name ?? name,
+            confirmed: !folder || !!profile,
             active: c.id === current?.id,
             reason,
             primary,
@@ -99,14 +101,14 @@ export function meter(storage, folder = null, profileKey = profileLookup(folder)
             availableResets: web?.availableResets ?? null,
             primaryReset: reset("primary", primary, 300),
             secondaryReset: reset("secondary", secondary, 10080),
-            at: web?.at ?? info?.at ?? null,
+            at: folder ? web?.at ?? null : info?.at ?? null,
           }
         }),
       )
-      const mean = (k) =>
-        rows.length && rows.every((r) => r[k] !== null)
-          ? rows.reduce((sum, r) => sum + r[k], 0) / rows.length
-          : null
+      const mean = (k) => {
+        const known = rows.filter((r) => Number.isFinite(r[k]))
+        return known.length ? known.reduce((sum, r) => sum + r[k], 0) / known.length : null
+      }
       return { rows, primary: mean("primary"), secondary: mean("secondary") }
     },
   }

@@ -18,7 +18,7 @@ sealed partial class UsageWindow : Form
     readonly bool background;
     readonly FileSystemWatcher watcher;
     readonly Action<CoreWebView2>? configureBrowser;
-    bool syncing;
+    bool syncing, initialized;
     readonly Label message = new() { Dock = DockStyle.Top, Height = 42, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(12, 0, 0, 0) };
     sealed class Page
     {
@@ -28,7 +28,7 @@ sealed partial class UsageWindow : Form
         public readonly Label info = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
         public readonly Button confirm = new() { Text = "Подтвердить аккаунт", Dock = DockStyle.Right, Width = 194, Enabled = false };
         public readonly Button refresh = new() { Text = "Открыть Usage", Dock = DockStyle.Right, Width = 145, Enabled = false };
-        public bool ready, confirmed, busy, loaded, readAgain;
+        public bool started, ready, confirmed, busy, loaded, readAgain, refreshAfterRead;
         public bool revealReset;
         public bool resetting;
         public string? boundName;
@@ -52,6 +52,7 @@ sealed partial class UsageWindow : Form
         public void Unlink()
         {
             confirmed = false;
+            refreshAfterRead = false;
             boundName = null;
             shown = null;
             confirm.Text = "Подтвердить аккаунт";
@@ -69,6 +70,9 @@ sealed partial class UsageWindow : Form
             Environment.ExitCode = SendReset(args).GetAwaiter().GetResult() ? 0 : 13;
             return;
         }
+        using var desktop = System.Diagnostics.Process.GetProcessesByName("opencode-desktop")
+            .FirstOrDefault(p => p.SessionId == SessionId && !p.HasExited);
+        if (desktop == null) return;
         var silent = args.Contains("--background");
         Directory.CreateDirectory(Data);
         using var mutex = new Mutex(false, @"Local\OpenCodeUsageWindow");
@@ -83,18 +87,16 @@ sealed partial class UsageWindow : Form
         }
         ApplicationConfiguration.Initialize();
         using var form = new UsageWindow(silent);
+        _ = form.Handle;
+        desktop.Exited += (_, _) =>
+        {
+            try { form.BeginInvoke((Action)Application.ExitThread); }
+            catch (InvalidOperationException) { }
+        };
+        desktop.EnableRaisingEvents = true;
+        if (desktop.HasExited) return;
         if (silent)
         {
-            _ = form.Handle;
-            using var self = System.Diagnostics.Process.GetCurrentProcess();
-            using var desktop = System.Diagnostics.Process.GetProcessesByName("opencode-desktop")
-                .FirstOrDefault(p => p.SessionId == self.SessionId);
-            if (desktop == null) return;
-            desktop.Exited += (_, _) =>
-            {
-                if (!form.IsDisposed) form.BeginInvoke((Action)Application.ExitThread);
-            };
-            desktop.EnableRaisingEvents = true;
             form.Sync();
             Application.Run();
         }
@@ -114,7 +116,8 @@ sealed partial class UsageWindow : Form
         MinimumSize = new Size(820, 580);
         Controls.Add(tabs);
         Controls.Add(message);
-        Shown += (_, _) => { if (!background) Sync(); };
+        Shown += (_, _) => { if (!background) Sync(); StartSelected(); };
+        tabs.SelectedIndexChanged += (_, _) => { if (Visible && !syncing) StartSelected(); };
         FormClosing += (_, e) =>
         {
             if (background && e.CloseReason == CloseReason.UserClosing)
@@ -137,7 +140,7 @@ sealed partial class UsageWindow : Form
             watcher.EnableRaisingEvents = true;
             if (background && resetListener == null) BeginInvoke((Action)ListenForResets);
         };
-        var refresh = new System.Windows.Forms.Timer { Interval = 30000 };
+        var refresh = new System.Windows.Forms.Timer { Interval = 15000 };
         refresh.Tick += (_, _) => RefreshIdle();
         if (background) refresh.Start();
         Disposed += (_, _) => { refresh.Dispose(); watcher.Dispose(); resetListener?.Cancel(); };

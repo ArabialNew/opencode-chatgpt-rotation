@@ -46,9 +46,8 @@ export default {
         return { phase }
       },
       async limits(input = {}) {
-        await resume?.sync()
-        const data = await snapshot()
         if (input.verify) bridge?.request()
+        const [data] = await Promise.all([snapshot(), resume?.sync()])
         return { ...data, ...status() }
       },
       async autoResume({ enabled }) {

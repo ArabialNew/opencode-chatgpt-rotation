@@ -75,18 +75,26 @@ sealed partial class UsageWindow
             });
             Application.Run();
         }
-        for (var i = 0; i < 60; i++)
+        for (var i = 0; i < 200; i++)
         {
             try { Directory.Delete(Root, true); break; }
-            catch (Exception e) when (i < 59 && e is IOException or UnauthorizedAccessException) { Thread.Sleep(100); }
+            catch (Exception e) when (i < 199 && e is IOException or UnauthorizedAccessException) { Thread.Sleep(100); }
         }
         return result;
     }
     async Task RunChecks()
     {
         for (var i = 1; i <= 4; i++) File.WriteAllText(Path.Combine(Data, Demo(i).key + ".confirmed"), "1");
-        Publish(4);
+        Publish(5);
         Sync();
+        var unconfirmed = pages[Demo(5).key];
+        await Until(() => pages.Values.Count(p => File.Exists(p.file)) == 4, "confirmed profiles ready");
+        Expect(!Visible && !ShowInTaskbar && !unconfirmed.started && !File.Exists(unconfirmed.file), "no browser or popup for pending login at startup");
+        ShowPage(unconfirmed);
+        await Until(() => unconfirmed.confirm.Enabled, "explicitly opened pending login");
+        Expect(Visible && tabs.SelectedTab == unconfirmed.tab && !File.Exists(unconfirmed.file), "explicit open loads only the selected login");
+        Close();
+        Publish(4);
         await Until(() => pages.Count == 4 && pages.Values.All(p => File.Exists(p.file)), "four legacy logins");
         Expect(!Visible, "four confirmed profiles start hidden");
         var idle = pages[Demo(1).key];
@@ -97,6 +105,14 @@ sealed partial class UsageWindow
         RefreshIdle();
         await Until(() => idle.generation > generation && idle.shown != null, "unattended reload");
         Expect(!Visible && recent.generation == other, "hidden refresh after eight hours skips fresh profiles");
+        generation = idle.generation;
+        idle.shown = null;
+        idle.lastFetch = DateTime.UtcNow.AddSeconds(-3);
+        Request(idle, true);
+        Expect(idle.refreshAfterRead && idle.generation == generation, "spend event preserves the in-flight page");
+        await Read(idle);
+        await Until(() => idle.generation > generation && idle.shown != null, "pending spend verified");
+        Expect(!idle.refreshAfterRead && !Visible, "pending spend refreshed once without opening a window");
         Publish(5);
         await Until(() => pages.Count == 5 && Visible, "show on new profile");
         var fifth = pages[Demo(5).key];

@@ -83,7 +83,7 @@ module.exports = function accounts(ctx, snapshot, verify) {
         advance()
       }
     }
-    if (pending === "refresh" && snapshot()?.rows.every((r) => r.at >= started)) {
+    if (pending === "refresh" && snapshot()?.rows.every((r) => r.confirmed === false || r.at >= started)) {
       timeout?.cancel()
       timeout = undefined
       pending = ""
@@ -184,7 +184,9 @@ module.exports = function accounts(ctx, snapshot, verify) {
     const name = row.name ? `${n} · ${row.name}` : `OpenAI ${n}`
     const count = row.availableResets
     const canReset = count > 0
-    const description = `${t("balance")}: ${Number.isFinite(count) ? i18n.Number(count) : "—"}`
+    const description = row.confirmed === false
+      ? `${t("empty")} · ChatGPT ↗`
+      : `${t("balance")}: ${Number.isFinite(count) ? i18n.Number(count) : "—"}`
     const button = ui.iconButton({
       icon: "arrow-up-right",
       size: "small",
