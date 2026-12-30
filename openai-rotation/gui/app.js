@@ -16,8 +16,8 @@ module.exports = plugin.defineApp((ctx) => {
     })
     child.Exited.Connect((exit) => {
       if (disposed || exit.code === 0 || exit.code === 12) return
-      if (++failures <= 3) task.delay(failures * 2, start)
-      else ctx.GetService("Toast").Error("Лимиты ChatGPT", "Не удалось запустить фоновое обновление.")
+      failures++
+      task.delay(Math.min(30, 2 ** Math.min(failures, 5)), start)
     })
   }
   start()
