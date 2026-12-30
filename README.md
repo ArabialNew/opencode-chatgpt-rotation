@@ -6,7 +6,7 @@
 
 ## Установка
 
-Проверено на **OpenCode Desktop 2.6.7**. Нужны Windows x64, [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) и стандартная конфигурация OpenCode v2 в `~/.config/opencode/opencode.json`. Среда .NET включена в ZIP. После чтения скрытые WebView2-профили приостанавливаются и возобновляются только перед следующей проверкой. Файлы установщика без цифровой подписи.
+Проверено на **OpenCode Desktop 2.6.7**. Нужны Windows x64, [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) и стандартная конфигурация OpenCode v2 в `~/.config/opencode/opencode.json`. Среда .NET включена в ZIP. Файлы установщика без цифровой подписи.
 
 1. Закройте OpenCode Desktop. Скачайте ZIP по ссылке выше и выберите **Извлечь всё**.
 2. Откройте распакованную папку и запустите **Install.cmd** обычным двойным щелчком. Права администратора не нужны.
