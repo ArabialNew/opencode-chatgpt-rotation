@@ -84,6 +84,7 @@ sealed partial class UsageWindow
             }
             p.refreshAfterRead = false;
             p.lastFetch = DateTime.UtcNow;
+            p.web.CoreWebView2.Resume();
             p.web.Reload();
         }
         catch (OperationCanceledException) { }

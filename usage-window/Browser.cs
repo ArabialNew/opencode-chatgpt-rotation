@@ -141,6 +141,7 @@ sealed partial class UsageWindow
             }
             if (!p.loaded) return;
             var generation = p.generation;
+            p.web.CoreWebView2.Resume();
             var result = await p.web.ExecuteScriptAsync(Script);
             if (p.tab.IsDisposed || generation != p.generation || !IsUsage(p)) return;
             var data = JsonSerializer.Deserialize<Limits>(result);
@@ -187,7 +188,7 @@ sealed partial class UsageWindow
             File.Move(p.file + ".tmp", p.file, true);
             p.shown = data;
             if (!Visible || tabs.SelectedTab != p.tab)
-                p.web.CoreWebView2.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
+                await p.web.CoreWebView2.TrySuspendAsync();
             p.info.Text = $"{summary}    Обновлено в {DateTime.Now:HH:mm:ss}";
             if (p.refreshAfterRead)
             {
